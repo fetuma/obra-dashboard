@@ -760,6 +760,68 @@
   .client-logout:hover { color: var(--orange); border-color: var(--orange); }
   .client-refresh:hover { color: var(--orange); border-color: var(--orange); }
   .client-header-actions { display: flex; gap: 8px; align-items: center; }
+  .client-report { color: #fff !important; background: var(--orange) !important; border-color: var(--orange) !important; font-weight: 600; }
+  .client-report:hover { filter: brightness(1.08); }
+
+  /* ── RELATÓRIO FÍSICO-FINANCEIRO ─── */
+  body.rel-aberto { overflow: hidden; }
+  .rel { position: fixed; inset: 0; z-index: 9000; overflow-y: auto; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
+  .rel[hidden] { display: none; }
+  .rel-in { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+  .rel-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding-bottom: 12px; }
+  .rel-kicker { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); font-weight: 700; }
+  .rel-top h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; margin: 2px 0; text-transform: uppercase; letter-spacing: .03em; }
+  .rel-sub { font-size: 12px; color: var(--text-dark); }
+  .rel-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rel-btn { font: 600 12px 'DM Sans', sans-serif; padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--text-muted); }
+  .rel-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .rel-btn.pri { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .rel-filtros { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 12px 14px; margin: 14px 0 6px; }
+  .rel-filtros label { display: flex; flex-direction: column; gap: 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dark); font-weight: 600; }
+  .rel-filtros select, .rel-filtros input { font: 13px 'DM Sans', sans-serif; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); min-width: 120px; }
+  .rel-filtros input[type=search] { min-width: 160px; }
+  .rel-ativo { font-size: 11px; color: var(--text-dark); margin: 4px 2px 14px; }
+  .rel-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .rel-kpi { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 12px 14px; border-left: 3px solid var(--border); }
+  .rel-kpi.bom { border-left-color: #1D9E75; } .rel-kpi.ruim { border-left-color: #C0392B; } .rel-kpi.neutro { border-left-color: var(--orange); }
+  .rel-kpi-l { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-dark); font-weight: 600; }
+  .rel-kpi-v { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .rel-kpi-s { font-size: 11px; color: var(--text-dark); margin-top: 1px; }
+  .rel-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 900px) { .rel-grid { grid-template-columns: 1fr 1fr; } }
+  .rel-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 14px 16px; min-width: 0; break-inside: avoid; }
+  .rel-card.full { grid-column: 1 / -1; }
+  .rel-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 2px; }
+  .rel-card .rel-nota { font-size: 11px; color: var(--text-dark); margin-bottom: 10px; }
+  .rel-chart { position: relative; height: 260px; }
+  .rel-diag { font-size: 12px; line-height: 1.5; margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: var(--orange-pale); color: var(--text-muted); }
+  .rel-tab { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .rel-tab th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dark); border-bottom: 2px solid var(--border); padding: 6px; position: sticky; top: 0; background: #fff; }
+  .rel-tab td { padding: 5px 6px; border-bottom: 1px solid #eee; }
+  .rel-tab td.n, .rel-tab th.n { text-align: right; white-space: nowrap; }
+  .rel-tab tfoot td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+  .rel-scroll { max-height: 460px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .rel-vazio { font-size: 12px; color: var(--text-dark); padding: 20px 0; text-align: center; }
+  .rel-rodape { font-size: 10px; color: var(--text-dark); text-align: center; margin-top: 18px; }
+  /* Modo de captura para o PDF: largura fixa de desktop, sem filtros e tabelas inteiras */
+  .rel-in.rel-pdf { width: 1100px; max-width: none; padding: 16px; background: #fff; }
+  .rel-pdf .no-print { display: none !important; }
+  .rel-pdf .rel-grid { grid-template-columns: 1fr 1fr; }
+  .rel-pdf .rel-scroll { max-height: none; overflow: visible; }
+  .rel-pdf .rel-tab th { position: static; }
+  .rel-pdf .rel-card, .rel-pdf .rel-kpi { box-shadow: none; border: 1px solid #e2e2e2; }
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    body.rel-aberto * { visibility: hidden; }
+    body.rel-aberto .rel, body.rel-aberto .rel * { visibility: visible; }
+    body.rel-aberto .rel { position: absolute; inset: auto; left: 0; top: 0; width: 100%; overflow: visible; background: #fff; }
+    .rel .no-print { display: none !important; }
+    .rel-in { padding: 0; max-width: none; }
+    .rel-grid { grid-template-columns: 1fr 1fr; }
+    .rel-card, .rel-kpi { box-shadow: none; border: 1px solid #ddd; }
+    .rel-scroll { max-height: none; overflow: visible; }
+    .rel * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 
 
   /* ── PADRONIZAÇÃO DE LARGURA ─── */
@@ -910,6 +972,7 @@
   <div class="client-header">
     <div class="client-header-name" id="clientNome">—</div>
     <div class="client-header-actions">
+      <button class="client-refresh client-report" onclick="abrirRelatorio()" id="btnRelatorio" disabled>▤ Relatório</button>
       <button class="client-refresh" onclick="forceRefresh()" id="btnRefresh">↻ Atualizar</button>
       <button class="client-logout" onclick="fazerLogout()">Sair</button>
     </div>
@@ -1069,7 +1132,7 @@
   </div><!-- /dash-grid -->
 
   <div class="page-footer">
-    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.6</span>
+    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.7</span>
   </div>
 
 </div>
@@ -1186,7 +1249,7 @@
   </div>
 
   <div class="page-footer">
-    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.6</span>
+    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.7</span>
   </div>
 </div>
 
@@ -1201,7 +1264,7 @@
   </div>
 
   <div class="page-footer">
-    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.6</span>
+    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.7</span>
   </div>
 </div>
 
@@ -1350,6 +1413,9 @@ async function fazerLogin(e) {
 }
 
 function fazerLogout() {
+  fecharRelatorio();
+  _relDados = null;
+  document.getElementById('btnRelatorio').disabled = true;
   loggedIn = false;
   _sessionGeneration++;
   if (_dataRequest) _dataRequest.controller.abort();
@@ -1583,6 +1649,11 @@ function renderDash(data) {
 
   renderContaCorrente(data.contaCorrente);
   renderDevedores(data.devedores, saldoDev);
+
+  // Relatório usa os mesmos dados, sem nova consulta
+  _relDados = { data: data, orcamento: orcamento, fisico: totalCrono, saldoDev: saldoDev };
+  document.getElementById('btnRelatorio').disabled = false;
+  if (!document.getElementById('relatorio').hidden) desenharRelatorio();
 
   // Projetos (PDFs agrupados por pasta)
   var projList = document.getElementById('projList');
@@ -1907,6 +1978,603 @@ document.addEventListener('DOMContentLoaded', function() {
   _hIdx = _heroSrcs.indexOf('assets/web/portfolio/p01-1920.webp');
   _hTimer = setInterval(heroNext, 30000);
 });
+</script>
+
+<!-- RELATÓRIO FÍSICO-FINANCEIRO (área do cliente) -->
+<div id="relatorio" class="rel" hidden role="dialog" aria-modal="true" aria-labelledby="relNome">
+  <div class="rel-in" id="relConteudo">
+    <div class="rel-top">
+      <div>
+        <div class="rel-kicker">Relatório físico-financeiro da obra</div>
+        <h2 id="relNome">—</h2>
+        <div class="rel-sub" id="relSub"></div>
+      </div>
+      <div class="rel-acoes no-print">
+        <button class="rel-btn pri" onclick="relPDF(this)">⇩ Baixar PDF</button>
+        <button class="rel-btn" onclick="relCSV()">⇩ Extrato (CSV)</button>
+        <button class="rel-btn" onclick="window.print()">⎙ Imprimir</button>
+        <button class="rel-btn" onclick="fecharRelatorio()">✕ Fechar</button>
+      </div>
+    </div>
+
+    <div class="rel-filtros no-print" oninput="relFiltroMudou(event)">
+      <label>Período
+        <select id="fPreset">
+          <option value="tudo">Toda a obra</option>
+          <option value="mes">Este mês</option>
+          <option value="30">Últimos 30 dias</option>
+          <option value="90">Últimos 90 dias</option>
+          <option value="ano">Este ano</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </label>
+      <label>De <input type="date" id="fDe"></label>
+      <label>Até <input type="date" id="fAte"></label>
+      <label>Fornecedor / origem <select id="fOrigem"><option value="">Todos</option></select></label>
+      <label>Movimento
+        <select id="fTipo">
+          <option value="">Entradas e saídas</option>
+          <option value="e">Só entradas</option>
+          <option value="s">Só saídas</option>
+        </select>
+      </label>
+      <label>Categorias
+        <select id="fCat">
+          <option value="">Todas</option>
+          <option value="acima">Acima do previsto</option>
+          <option value="dentro">Dentro do previsto</option>
+          <option value="semgasto">Ainda sem gasto</option>
+        </select>
+      </label>
+      <label>Etapas
+        <select id="fEtapa">
+          <option value="">Todas</option>
+          <option value="conc">Concluídas</option>
+          <option value="and">Em andamento</option>
+          <option value="nao">Não iniciadas</option>
+        </select>
+      </label>
+      <label>Buscar <input type="search" id="fBusca" placeholder="loja, data…"></label>
+      <button class="rel-btn" onclick="relLimpar()">Limpar filtros</button>
+    </div>
+    <div class="rel-ativo" id="relAtivo"></div>
+
+    <div class="rel-kpis" id="relKpis"></div>
+
+    <div class="rel-grid">
+      <div class="rel-card">
+        <h3>Físico × Financeiro × Prazo</h3>
+        <div class="rel-nota">Quanto da obra foi feito, quanto do dinheiro foi gasto e quanto do prazo já passou.</div>
+        <div class="rel-chart" style="height:190px"><canvas id="relIdx"></canvas></div>
+        <div class="rel-diag" id="relDiag"></div>
+      </div>
+      <div class="rel-card">
+        <h3>Curva S — gasto acumulado</h3>
+        <div class="rel-nota">Saídas acumuladas da conta corrente comparadas à curva teórica do orçamento no prazo.</div>
+        <div class="rel-chart"><canvas id="relCurva"></canvas></div>
+      </div>
+      <div class="rel-card">
+        <h3>Fluxo mensal</h3>
+        <div class="rel-nota">Entradas e saídas por mês no período filtrado, com o saldo acumulado.</div>
+        <div class="rel-chart"><canvas id="relFluxo"></canvas></div>
+      </div>
+      <div class="rel-card">
+        <h3>Maiores fornecedores</h3>
+        <div class="rel-nota">Para onde foi o dinheiro no período (top 10 por saídas).</div>
+        <div class="rel-chart"><canvas id="relForn"></canvas></div>
+      </div>
+      <div class="rel-card full">
+        <h3>Previsto × realizado por categoria</h3>
+        <div class="rel-nota">Desvio de cada categoria em relação ao orçamento: vermelho estourou, verde está abaixo.</div>
+        <div class="rel-chart" id="relCatWrap"><canvas id="relCat"></canvas></div>
+        <div class="rel-scroll" style="margin-top:12px"><table class="rel-tab" id="relCatTab"></table></div>
+      </div>
+      <div class="rel-card">
+        <h3>Andamento das etapas</h3>
+        <div class="rel-nota" id="relEtapasNota"></div>
+        <div class="rel-chart" id="relEtapasWrap"><canvas id="relEtapas"></canvas></div>
+      </div>
+      <div class="rel-card">
+        <h3>Saldo devedor por fornecedor</h3>
+        <div class="rel-nota" id="relDevNota"></div>
+        <div class="rel-chart"><canvas id="relDev"></canvas></div>
+      </div>
+      <div class="rel-card full">
+        <h3>Conta corrente</h3>
+        <div class="rel-nota" id="relExtNota"></div>
+        <div class="rel-scroll"><table class="rel-tab" id="relExt"></table></div>
+      </div>
+    </div>
+    <div class="rel-rodape">Studio FC · relatório gerado a partir da planilha da obra · valores em R$</div>
+  </div>
+</div>
+
+<script>
+// ── RELATÓRIO FÍSICO-FINANCEIRO ──
+// Usa os dados já carregados no painel (_relDados); não consulta a API.
+var _relDados = null;
+var _relCharts = {};
+var _relBuscaT = null;
+var REL_MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var REL_VERDE = '#1D9E75', REL_VERMELHO = '#C0392B', REL_LARANJA = '#E8681A', REL_CINZA = 'rgba(120,120,120,0.55)';
+
+function relEl(id) { return document.getElementById(id); }
+function relVal(id) { return relEl(id).value; }
+function relData(s) {
+  var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+  return m ? new Date(+m[3], m[2] - 1, +m[1]) : null;
+}
+function relISO(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function relDeISO(s) { if (!s) return null; var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+function relMes(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+function relMesTxt(k) { var p = k.split('-'); return REL_MESES[+p[1] - 1] + '/' + p[0].slice(2); }
+function relNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function relPct(v) { return (v === null || !isFinite(v)) ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'; }
+function relIdxTxt(v) { return (v === null || !isFinite(v)) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function relK(v) { return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + 'k'; }
+function relSoma(arr, k) { return arr.reduce(function(a, x) { return a + (x[k] || 0); }, 0); }
+
+function relChart(id, cfg) {
+  if (_relCharts[id]) { _relCharts[id].destroy(); delete _relCharts[id]; }
+  var el = relEl(id);
+  if (!el || typeof Chart === 'undefined' || !cfg) return;
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: { duration: 350 } }, cfg.options || {});
+  _relCharts[id] = new Chart(el, cfg);
+}
+function relVazio(id, msg) {
+  relChart(id, null);
+  var c = relEl(id), wrap = c.parentNode, aviso = wrap.querySelector('.rel-vazio');
+  c.style.display = msg ? 'none' : '';
+  if (msg && !aviso) { aviso = document.createElement('div'); aviso.className = 'rel-vazio'; wrap.appendChild(aviso); }
+  if (aviso) { aviso.textContent = msg || ''; aviso.style.display = msg ? '' : 'none'; }
+}
+
+function abrirRelatorio() {
+  if (!_relDados) return;
+  var cc = _relDados.data.contaCorrente, atual = relVal('fOrigem');
+  var origens = Array.from(new Set(((cc && cc.linhas) || []).map(function(l) { return l.origem; }).filter(Boolean)))
+    .sort(function(a, b) { return a.localeCompare(b, 'pt-BR'); });
+  relEl('fOrigem').innerHTML = '<option value="">Todos</option>' + origens.map(function(o) {
+    return '<option' + (o === atual ? ' selected' : '') + '>' + escapeHTML(o) + '</option>';
+  }).join('');
+  relEl('relatorio').hidden = false;
+  document.body.classList.add('rel-aberto');
+  relEl('relatorio').scrollTop = 0;
+  desenharRelatorio();
+}
+function fecharRelatorio() {
+  var r = relEl('relatorio');
+  if (!r || r.hidden) return;
+  r.hidden = true;
+  document.body.classList.remove('rel-aberto');
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fecharRelatorio(); });
+
+function relAplicarPreset(p) {
+  var hojeD = new Date(), de = null;
+  hojeD.setHours(0, 0, 0, 0);
+  if (p === 'mes') de = new Date(hojeD.getFullYear(), hojeD.getMonth(), 1);
+  else if (p === 'ano') de = new Date(hojeD.getFullYear(), 0, 1);
+  else if (p === '30' || p === '90') { de = new Date(hojeD); de.setDate(de.getDate() - Number(p)); }
+  if (p === 'custom') return;
+  relEl('fDe').value  = de ? relISO(de) : '';
+  relEl('fAte').value = de ? relISO(hojeD) : '';
+}
+function relFiltroMudou(e) {
+  var id = e.target.id;
+  if (id === 'fPreset') relAplicarPreset(e.target.value);
+  if (id === 'fDe' || id === 'fAte') relEl('fPreset').value = (relVal('fDe') || relVal('fAte')) ? 'custom' : 'tudo';
+  clearTimeout(_relBuscaT);
+  _relBuscaT = setTimeout(desenharRelatorio, id === 'fBusca' ? 220 : 0);
+}
+function relLimpar() {
+  ['fDe', 'fAte', 'fOrigem', 'fTipo', 'fCat', 'fEtapa', 'fBusca'].forEach(function(id) { relEl(id).value = ''; });
+  relEl('fPreset').value = 'tudo';
+  desenharRelatorio();
+}
+function relFiltros() {
+  return {
+    de: relDeISO(relVal('fDe')), ate: relDeISO(relVal('fAte')),
+    origem: relVal('fOrigem'), tipo: relVal('fTipo'),
+    cat: relVal('fCat'), etapa: relVal('fEtapa'), busca: relNorm(relVal('fBusca').trim())
+  };
+}
+function relLinhas(f) {
+  var cc = _relDados.data.contaCorrente;
+  return ((cc && cc.linhas) || []).filter(function(l) {
+    var d = relData(l.data);
+    if ((f.de || f.ate) && !d) return false;
+    if (f.de && d < f.de) return false;
+    if (f.ate && d > f.ate) return false;
+    if (f.origem && l.origem !== f.origem) return false;
+    if (f.tipo === 'e' && !l.entrada) return false;
+    if (f.tipo === 's' && !l.saida) return false;
+    if (f.busca && relNorm(l.origem + ' ' + l.data).indexOf(f.busca) < 0) return false;
+    return true;
+  });
+}
+
+function desenharRelatorio() {
+  if (!_relDados) return;
+  var R = _relDados, d = R.data, cfg = d.config || {}, f = relFiltros();
+  var orc = R.orcamento || 0, real = d.totalGeral || 0, fis = R.fisico;
+  var pctFin = orc > 0 ? real / orc * 100 : null;
+  var agora = new Date(); agora.setHours(0, 0, 0, 0);
+  var ini = relData(cfg.dataInicio), fim = relData(cfg.dataFim);
+  var pctPrazo = (ini && fim && fim > ini) ? Math.min(100, Math.max(0, (agora - ini) / (fim - ini) * 100)) : null;
+  var diasRest = fim ? Math.round((fim - agora) / 864e5) : null;
+  var idc = (fis !== null && pctFin) ? fis / pctFin : null;
+  var idp = (fis !== null && pctPrazo) ? fis / pctPrazo : null;
+  var eac = fis ? real / (fis / 100) : null;
+  var linhas = relLinhas(f);
+  var ent = relSoma(linhas, 'entrada'), sai = relSoma(linhas, 'saida');
+  var meses = {};
+  linhas.forEach(function(l) { var dt = relData(l.data); if (dt) meses[relMes(dt)] = 1; });
+  var nMeses = Object.keys(meses).length;
+
+  relEl('relNome').textContent = cfg.nome || 'Obra';
+  relEl('relSub').textContent = 'Gerado em ' + new Date().toLocaleString('pt-BR') +
+    (cfg.dataInicio ? ' · Início ' + cfg.dataInicio : '') + (cfg.dataFim ? ' · Previsão de término ' + cfg.dataFim : '') +
+    (cfg.area ? ' · ' + cfg.area + ' m²' : '');
+
+  // Resumo dos filtros (sai também na impressão)
+  var ativos = [];
+  if (f.de || f.ate) ativos.push('período ' + (f.de ? f.de.toLocaleDateString('pt-BR') : 'início') + ' a ' + (f.ate ? f.ate.toLocaleDateString('pt-BR') : 'hoje'));
+  if (f.origem) ativos.push('origem ' + f.origem);
+  if (f.tipo) ativos.push(f.tipo === 'e' ? 'só entradas' : 'só saídas');
+  if (f.cat) ativos.push('categorias: ' + relEl('fCat').selectedOptions[0].text.toLowerCase());
+  if (f.etapa) ativos.push('etapas: ' + relEl('fEtapa').selectedOptions[0].text.toLowerCase());
+  if (f.busca) ativos.push('busca "' + relVal('fBusca').trim() + '"');
+  relEl('relAtivo').textContent = ativos.length ? 'Filtros: ' + ativos.join(' · ') : 'Sem filtros — obra inteira.';
+
+  // ── Indicadores ──
+  function kpi(rot, val, sub, tom) {
+    return '<div class="rel-kpi ' + (tom || '') + '"><div class="rel-kpi-l">' + rot + '</div>' +
+      '<div class="rel-kpi-v">' + val + '</div><div class="rel-kpi-s">' + (sub || '&nbsp;') + '</div></div>';
+  }
+  var tomIdx = function(v) { return v === null || !isFinite(v) ? '' : (v >= 1 ? 'bom' : 'ruim'); };
+  relEl('relKpis').innerHTML = [
+    kpi('Orçamento previsto', fmt(orc), cfg.area ? fmt(orc / cfg.area) + '/m²' : '', 'neutro'),
+    kpi('Realizado', fmt(real), relPct(pctFin) + ' do orçamento', pctFin > 100 ? 'ruim' : 'neutro'),
+    kpi('Avanço físico', relPct(fis), 'etapas executadas'),
+    kpi('Prazo decorrido', relPct(pctPrazo), diasRest === null ? '' : (diasRest >= 0 ? diasRest + ' dias para o término' : Math.abs(diasRest) + ' dias após o término'), diasRest !== null && diasRest < 0 && fis < 100 ? 'ruim' : ''),
+    kpi('Índice físico/financeiro', relIdxTxt(idc), '≥ 1,00: a obra anda mais que o gasto', tomIdx(idc)),
+    kpi('Índice de prazo', relIdxTxt(idp), '≥ 1,00: em dia ou adiantada', tomIdx(idp)),
+    kpi('Custo projetado ao final', eac ? fmt(eac) : '—', eac && orc ? relPct(Math.abs(eac / orc * 100 - 100)) + (eac > orc ? ' acima' : ' abaixo') + ' do orçamento' : 'precisa do avanço físico', eac && orc ? (eac > orc ? 'ruim' : 'bom') : ''),
+    kpi('Saldo devedor', fmt(R.saldoDev), R.saldoDev >= 0 ? 'a pagar' : 'crédito disponível', R.saldoDev > 0 ? 'ruim' : 'bom'),
+    kpi('Entradas no período', fmt(ent), linhas.filter(function(l) { return l.entrada; }).length + ' lançamentos', 'bom'),
+    kpi('Saídas no período', fmt(sai), linhas.filter(function(l) { return l.saida; }).length + ' lançamentos', 'neutro'),
+    kpi('Saldo do período', fmt(ent - sai), 'entradas − saídas', ent - sai < 0 ? 'ruim' : 'bom'),
+    kpi('Gasto médio mensal', nMeses ? fmt(sai / nMeses) : '—', nMeses + (nMeses === 1 ? ' mês' : ' meses') + ' com movimento')
+  ].join('');
+
+  // ── 1. Físico × financeiro × prazo ──
+  var idxVals = [pctPrazo, fis, pctFin];
+  relChart('relIdx', {
+    type: 'bar',
+    plugins: typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [],
+    data: {
+      labels: ['Prazo decorrido', 'Avanço físico', 'Orçamento gasto'],
+      datasets: [{ data: idxVals.map(function(v) { return v === null ? 0 : +v.toFixed(1); }),
+        backgroundColor: [REL_CINZA, REL_VERDE, REL_LARANJA], borderRadius: 4, barThickness: 26 }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function(c) { return ' ' + relPct(c.raw); } } },
+        datalabels: { anchor: 'end', align: 'right', color: '#333', font: { weight: 'bold', size: 11 }, formatter: function(v, c) { return idxVals[c.dataIndex] === null ? 'sem dado' : relPct(v); } }
+      },
+      layout: { padding: { right: 50 } },
+      scales: {
+        x: { min: 0, suggestedMax: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+        y: { ticks: { color: '#333', font: { size: 11, weight: '600' } }, grid: { display: false } }
+      }
+    }
+  });
+  var diag = [];
+  if (idc !== null) {
+    if (idc >= 1.05) diag.push('<b>Bom ritmo:</b> ' + relPct(fis) + ' da obra executada com ' + relPct(pctFin) + ' do orçamento gasto.');
+    else if (idc >= 0.95) diag.push('<b>Equilíbrio:</b> avanço físico (' + relPct(fis) + ') acompanha o gasto (' + relPct(pctFin) + ').');
+    else diag.push('<b>Atenção:</b> o gasto (' + relPct(pctFin) + ') está à frente do avanço físico (' + relPct(fis) + ').');
+  }
+  if (idp !== null) {
+    var gap = fis - pctPrazo;
+    diag.push(gap >= 0 ? 'Execução <b>dentro do prazo</b> (' + relPct(gap) + ' à frente do tempo decorrido).'
+                       : 'Execução <b>atrás do prazo</b> em ' + relPct(-gap) + ' em relação ao tempo decorrido.');
+  }
+  if (eac && orc) diag.push('Mantido o ritmo atual, o custo final estimado é <b>' + fmt(eac) + '</b> (' + (eac > orc ? '+' : '−') + fmt(Math.abs(eac - orc)) + ' em relação ao previsto).');
+  relEl('relDiag').innerHTML = diag.length ? diag.join('<br>') : 'Preencha o % concluído (DADOS!B4) e as datas da obra para ver o diagnóstico.';
+
+  // ── 2. Curva S (obra inteira) ──
+  var todas = ((d.contaCorrente && d.contaCorrente.linhas) || []).map(function(l) { return { d: relData(l.data), s: l.saida || 0 }; })
+    .filter(function(x) { return x.d; });
+  var t0 = ini, t1 = fim;
+  todas.forEach(function(x) { if (!t0 || x.d < t0) t0 = x.d; if (!t1 || x.d > t1) t1 = x.d; });
+  if (t1 && agora > t1 && !fim) t1 = agora;
+  if (t0 && t1) {
+    var chaves = [], cur = new Date(t0.getFullYear(), t0.getMonth(), 1);
+    while (cur <= t1 && chaves.length < 72) { chaves.push(relMes(cur)); cur.setMonth(cur.getMonth() + 1); }
+    var porMes = {};
+    todas.forEach(function(x) { var k = relMes(x.d); porMes[k] = (porMes[k] || 0) + x.s; });
+    var acum = 0, mesHoje = relMes(agora);
+    var realAc = chaves.map(function(k) { acum += porMes[k] || 0; return k <= mesHoje ? Math.round(acum) : null; });
+    var prev = chaves.map(function(k) {
+      if (!ini || !fim || !orc) return null;
+      var p = k.split('-'), fimMes = new Date(+p[0], +p[1], 0);
+      var t = Math.min(1, Math.max(0, (fimMes - ini) / (fim - ini)));
+      return Math.round(orc * (3 * t * t - 2 * t * t * t));
+    });
+    var ev = chaves.map(function(k) { return (k === mesHoje && fis !== null && orc) ? Math.round(orc * fis / 100) : null; });
+    relVazio('relCurva', '');
+    relChart('relCurva', {
+      type: 'line',
+      data: { labels: chaves.map(relMesTxt), datasets: [
+        { label: 'Previsto (curva teórica)', data: prev, borderColor: '#999', borderDash: [6, 4], pointRadius: 0, tension: .3, fill: false },
+        { label: 'Realizado (saídas)', data: realAc, borderColor: REL_LARANJA, backgroundColor: 'rgba(232,104,26,0.12)', pointRadius: 2, tension: .25, fill: true },
+        { label: 'Valor do físico executado', data: ev, borderColor: REL_VERDE, backgroundColor: REL_VERDE, pointRadius: 7, pointStyle: 'rectRot', showLine: false }
+      ] },
+      options: {
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } },
+          tooltip: { callbacks: { label: function(c) { return c.raw === null ? null : ' ' + c.dataset.label + ': ' + fmt(c.raw); } } } },
+        scales: { x: { ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true }, grid: { display: false } },
+                  y: { beginAtZero: true, ticks: { font: { size: 10 }, callback: relK }, grid: { color: 'rgba(0,0,0,0.06)' } } }
+      }
+    });
+  } else relVazio('relCurva', 'Sem datas suficientes para montar a curva.');
+
+  // ── 3. Fluxo mensal (filtrado) ──
+  var fm = {};
+  linhas.forEach(function(l) {
+    var dt = relData(l.data); if (!dt) return;
+    var k = relMes(dt); fm[k] = fm[k] || { e: 0, s: 0 };
+    fm[k].e += l.entrada || 0; fm[k].s += l.saida || 0;
+  });
+  var mk = Object.keys(fm).sort();
+  if (mk.length) {
+    var sAc = 0;
+    relVazio('relFluxo', '');
+    relChart('relFluxo', {
+      type: 'bar',
+      data: { labels: mk.map(relMesTxt), datasets: [
+        { type: 'line', label: 'Saldo acumulado', data: mk.map(function(k) { sAc += fm[k].e - fm[k].s; return Math.round(sAc); }), borderColor: '#555', pointRadius: 3, tension: .25, order: 0 },
+        { type: 'bar', label: 'Entradas', data: mk.map(function(k) { return Math.round(fm[k].e); }), backgroundColor: 'rgba(29,158,117,0.8)', borderRadius: 3, order: 1 },
+        { type: 'bar', label: 'Saídas', data: mk.map(function(k) { return Math.round(fm[k].s); }), backgroundColor: 'rgba(232,104,26,0.85)', borderRadius: 3, order: 1 }
+      ] },
+      options: {
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } },
+          tooltip: { callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmt(c.raw); } } } },
+        scales: { x: { ticks: { font: { size: 10 } }, grid: { display: false } },
+                  y: { ticks: { font: { size: 10 }, callback: relK }, grid: { color: 'rgba(0,0,0,0.06)' } } }
+      }
+    });
+  } else relVazio('relFluxo', 'Nenhum lançamento com data no período.');
+
+  // ── 4. Maiores fornecedores ──
+  var porOrig = {};
+  linhas.forEach(function(l) { if (l.saida) porOrig[l.origem || '—'] = (porOrig[l.origem || '—'] || 0) + l.saida; });
+  var top = Object.keys(porOrig).map(function(k) { return [k, porOrig[k]]; }).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 10);
+  if (top.length) {
+    relVazio('relForn', '');
+    relChart('relForn', {
+      type: 'bar',
+      plugins: typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [],
+      data: { labels: top.map(function(x) { return x[0].length > 22 ? x[0].slice(0, 21) + '…' : x[0]; }),
+        datasets: [{ data: top.map(function(x) { return Math.round(x[1]); }), backgroundColor: top.map(function(_, i) { return i < 3 ? REL_LARANJA : 'rgba(232,104,26,0.45)'; }), borderRadius: 3 }] },
+      options: {
+        indexAxis: 'y', layout: { padding: { right: 44 } },
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { title: function(c) { return top[c[0].dataIndex][0]; }, label: function(c) { return ' ' + fmt(c.raw) + ' (' + relPct(sai ? c.raw / sai * 100 : 0) + ' das saídas)'; } } },
+          datalabels: { anchor: 'end', align: 'right', color: '#555', font: { size: 10 }, formatter: function(v) { return sai ? relPct(v / sai * 100) : ''; } } },
+        scales: { x: { ticks: { font: { size: 10 }, callback: relK }, grid: { color: 'rgba(0,0,0,0.06)' } },
+                  y: { ticks: { font: { size: 10 }, color: '#333' }, grid: { display: false } } }
+      }
+    });
+  } else relVazio('relForn', 'Nenhuma saída no período.');
+
+  // ── 5. Categorias: previsto × realizado ──
+  var cats = (d.categorias || []).filter(function(c) {
+    var r = c.debito || 0, p = c.previsto || 0;
+    if (f.cat === 'acima') return r > p;
+    if (f.cat === 'dentro') return r > 0 && r <= p;
+    if (f.cat === 'semgasto') return r === 0 && p > 0;
+    return r > 0 || p > 0;
+  }).map(function(c) {
+    var r = c.debito || 0, p = c.previsto || 0;
+    return { nome: c.categoria, p: p, r: r, dv: r - p, dp: p ? (r - p) / p * 100 : null };
+  }).sort(function(a, b) { return b.dv - a.dv; });
+  relEl('relCatWrap').style.height = Math.max(180, cats.length * 26 + 40) + 'px';
+  if (cats.length) {
+    relVazio('relCat', '');
+    relChart('relCat', {
+      type: 'bar',
+      data: { labels: cats.map(function(c) { return c.nome; }),
+        datasets: [{ label: 'Desvio', data: cats.map(function(c) { return Math.round(c.dv); }),
+          backgroundColor: cats.map(function(c) { return c.dv > 0 ? 'rgba(192,57,43,0.8)' : 'rgba(29,158,117,0.75)'; }), borderRadius: 3 }] },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: function(c) { var x = cats[c.dataIndex];
+            return [' Previsto: ' + fmt(x.p), ' Realizado: ' + fmt(x.r), ' Desvio: ' + (x.dv > 0 ? '+' : '') + fmt(x.dv) + (x.dp !== null ? ' (' + (x.dv > 0 ? '+' : '') + relPct(x.dp) + ')' : '')]; } } } },
+        scales: { x: { ticks: { font: { size: 10 }, callback: relK }, grid: { color: 'rgba(0,0,0,0.06)' } },
+                  y: { ticks: { font: { size: 10 }, color: '#333', autoSkip: false }, grid: { display: false } } }
+      }
+    });
+  } else relVazio('relCat', 'Nenhuma categoria neste filtro.');
+  var tp = relSoma(cats, 'p'), tr = relSoma(cats, 'r');
+  relEl('relCatTab').innerHTML = cats.length ? '<thead><tr><th>Categoria</th><th class="n">Previsto</th><th class="n">Realizado</th><th class="n">Desvio</th><th class="n">Desvio %</th><th class="n">% do gasto</th></tr></thead><tbody>' +
+    cats.map(function(c) {
+      return '<tr><td>' + escapeHTML(c.nome) + '</td><td class="n">' + fmt(c.p) + '</td><td class="n">' + fmt(c.r) + '</td>' +
+        '<td class="n ' + (c.dv > 0 ? 'cc-neg' : 'cc-in') + '">' + (c.dv > 0 ? '+' : '') + fmt(c.dv) + '</td>' +
+        '<td class="n">' + (c.dp === null ? '—' : (c.dv > 0 ? '+' : '') + relPct(c.dp)) + '</td>' +
+        '<td class="n">' + relPct(tr ? c.r / tr * 100 : 0) + '</td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td>Total</td><td class="n">' + fmt(tp) + '</td><td class="n">' + fmt(tr) + '</td>' +
+    '<td class="n ' + (tr > tp ? 'cc-neg' : 'cc-in') + '">' + (tr > tp ? '+' : '') + fmt(tr - tp) + '</td><td class="n">' + (tp ? relPct((tr - tp) / tp * 100) : '—') + '</td><td class="n">100%</td></tr></tfoot>' : '';
+
+  // ── 6. Etapas ──
+  var etapasTodas = (d.cronograma || []).filter(function(c) { return String(c.etapa).toUpperCase() !== 'ORIGEM'; });
+  var nConc = etapasTodas.filter(function(c) { return c.pct >= 100; }).length;
+  var nAnd  = etapasTodas.filter(function(c) { return c.pct > 0 && c.pct < 100; }).length;
+  relEl('relEtapasNota').textContent = etapasTodas.length ? nConc + ' concluídas · ' + nAnd + ' em andamento · ' + (etapasTodas.length - nConc - nAnd) + ' não iniciadas' : '';
+  var etapas = etapasTodas.filter(function(c) {
+    if (f.etapa === 'conc') return c.pct >= 100;
+    if (f.etapa === 'and') return c.pct > 0 && c.pct < 100;
+    if (f.etapa === 'nao') return !(c.pct > 0);
+    return true;
+  });
+  relEl('relEtapasWrap').style.height = Math.max(160, etapas.length * 24 + 30) + 'px';
+  if (etapas.length) {
+    relVazio('relEtapas', '');
+    relChart('relEtapas', {
+      type: 'bar',
+      plugins: typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [],
+      data: { labels: etapas.map(function(c) { return c.etapa; }),
+        datasets: [{ data: etapas.map(function(c) { return c.pct; }),
+          backgroundColor: etapas.map(function(c) { return c.pct >= 100 ? REL_VERDE : (c.pct > 0 ? REL_LARANJA : '#ddd'); }), borderRadius: 3 }] },
+      options: {
+        indexAxis: 'y', layout: { padding: { right: 40 } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return ' ' + relPct(c.raw); } } },
+          datalabels: { anchor: 'end', align: 'right', color: '#555', font: { size: 10 }, formatter: function(v) { return relPct(v); } } },
+        scales: { x: { min: 0, max: 100, ticks: { font: { size: 10 }, callback: function(v) { return v + '%'; } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+                  y: { ticks: { font: { size: 10 }, color: '#333', autoSkip: false }, grid: { display: false } } }
+      }
+    });
+  } else relVazio('relEtapas', 'Nenhuma etapa neste filtro.');
+
+  // ── 7. Devedores ──
+  var dev = (d.devedores || []).filter(function(x) { return x.valor > 0; });
+  relEl('relDevNota').textContent = dev.length ? 'Total ' + fmt(relSoma(dev, 'valor')) + ' em ' + dev.length + ' fornecedor' + (dev.length > 1 ? 'es' : '') : '';
+  if (dev.length) {
+    var tDev = relSoma(dev, 'valor');
+    var cores = [REL_LARANJA, '#F5A96A', '#888', '#c0532a', '#bbb', '#e09060', '#666', '#ddd'];
+    relVazio('relDev', '');
+    relChart('relDev', {
+      type: 'doughnut',
+      plugins: typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [],
+      data: { labels: dev.map(function(x) { return x.loja || x.fonte || '—'; }),
+        datasets: [{ data: dev.map(function(x) { return x.valor; }), backgroundColor: dev.map(function(_, i) { return cores[i % cores.length]; }), borderColor: '#fff', borderWidth: 2 }] },
+      options: {
+        cutout: '55%',
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 10 } } },
+          tooltip: { callbacks: { label: function(c) { return ' ' + c.label + ': ' + fmt(c.raw) + ' (' + relPct(c.raw / tDev * 100) + ')'; } } },
+          datalabels: { color: '#fff', font: { size: 10, weight: 'bold' }, formatter: function(v) { var p = v / tDev * 100; return p >= 6 ? relPct(p) : ''; } } }
+      }
+    });
+  } else relVazio('relDev', 'Nenhum saldo devedor.');
+
+  // ── 8. Extrato filtrado ──
+  var ext = linhas.slice().reverse();
+  relEl('relExtNota').textContent = ext.length + ' lançamento' + (ext.length === 1 ? '' : 's') + (ativos.length ? ' no filtro' : '') +
+    ' · o saldo é o acumulado da obra na data de cada lançamento';
+  relEl('relExt').innerHTML = ext.length ? '<thead><tr><th>Data</th><th>Origem</th><th class="n">Entrada</th><th class="n">Saída</th><th class="n">Saldo</th></tr></thead><tbody>' +
+    ext.map(function(l) {
+      return '<tr><td>' + escapeHTML(l.data || '—') + '</td><td>' + escapeHTML(l.origem || '—') + '</td>' +
+        '<td class="n cc-in">' + fmtNum(l.entrada) + '</td><td class="n cc-out">' + fmtNum(l.saida) + '</td>' +
+        '<td class="n' + (l.saldo < 0 ? ' cc-neg' : '') + '">' + (fmtNum(l.saldo) || '0,00') + '</td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td colspan="2">Total do período</td><td class="n cc-in">' + fmtNum(ent) + '</td><td class="n cc-out">' + fmtNum(sai) + '</td>' +
+    '<td class="n' + (ent - sai < 0 ? ' cc-neg' : '') + '">' + (fmtNum(ent - sai) || '0,00') + '</td></tr></tfoot>'
+    : '<tbody><tr><td class="rel-vazio">Nenhum lançamento neste filtro.</td></tr></tbody>';
+}
+
+// ── PDF: captura a tela do relatório e corta em páginas A4 sem partir cartões ──
+var _relLibs = null;
+function relScript(src) {
+  return new Promise(function(ok, falha) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = falha;
+    document.head.appendChild(s);
+  });
+}
+function relCarregarLibs() {
+  if (window.html2canvas && window.jspdf) return Promise.resolve();
+  if (!_relLibs) {
+    _relLibs = Promise.all([
+      relScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+      relScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+    ]).catch(function(e) { _relLibs = null; throw e; });
+  }
+  return _relLibs;
+}
+function relRedesenharGraficos(capturando) {
+  Object.keys(_relCharts).forEach(function(k) {
+    var c = _relCharts[k];
+    c.options.plugins.tooltip.enabled = !capturando;           // sem tooltip do mouse no PDF
+    c.setActiveElements([]);
+    c.resize(); c.update('none');
+  });
+}
+async function relPDF(btn) {
+  if (!_relDados) return;
+  var alvo = relEl('relConteudo'), rotulo = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Gerando PDF…';
+  try {
+    await relCarregarLibs();
+    relEl('relatorio').scrollTop = 0;
+    alvo.classList.add('rel-pdf');
+    relRedesenharGraficos(true);
+    await new Promise(function(r) { requestAnimationFrame(function() { requestAnimationFrame(r); }); });
+
+    var escala = window.innerWidth < 700 ? 1.3 : 2;
+    var canvas = await html2canvas(alvo, { scale: escala, backgroundColor: '#ffffff', useCORS: true, logging: false,
+      windowWidth: 1200, scrollX: 0, scrollY: 0 });
+
+    // Pontos onde a página pode ser cortada: início de cartões, indicadores e linhas de tabela
+    var base = alvo.getBoundingClientRect().top;
+    var cortes = Array.prototype.map.call(alvo.querySelectorAll('.rel-kpis, .rel-kpi, .rel-card, .rel-tab tr, .rel-rodape'), function(el) {
+      return Math.round((el.getBoundingClientRect().top - base) * escala);
+    }).filter(function(y) { return y > 0; }).sort(function(a, b) { return a - b; });
+
+    var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    var margem = 8, larguraMM = 210 - margem * 2, alturaMM = 297 - margem * 2 - 6;
+    var alturaPag = Math.floor(canvas.width * alturaMM / larguraMM);   // altura útil da página em px do canvas
+    var inicio = 0, totalPag = [];
+    while (inicio < canvas.height - 2) {
+      var limite = inicio + alturaPag, corte = limite;
+      if (limite < canvas.height) {
+        var bons = cortes.filter(function(y) { return y > inicio + alturaPag * 0.35 && y <= limite; });
+        if (bons.length) corte = bons[bons.length - 1];
+      } else corte = canvas.height;
+      totalPag.push([inicio, corte]);
+      inicio = corte;
+    }
+    totalPag.forEach(function(faixa, i) {
+      var h = faixa[1] - faixa[0];
+      var pedaco = document.createElement('canvas');
+      pedaco.width = canvas.width; pedaco.height = h;
+      var ctx = pedaco.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pedaco.width, h);
+      ctx.drawImage(canvas, 0, faixa[0], canvas.width, h, 0, 0, canvas.width, h);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(pedaco.toDataURL('image/jpeg', 0.92), 'JPEG', margem, margem, larguraMM, h * larguraMM / canvas.width);
+      pdf.setFontSize(8); pdf.setTextColor(140);
+      pdf.text('Studio FC · ' + ((_relDados.data.config || {}).nome || 'Obra') + ' · página ' + (i + 1) + ' de ' + totalPag.length, 105, 292, { align: 'center' });
+    });
+    pdf.save('relatorio-' + relNorm((_relDados.data.config || {}).nome || 'obra').replace(/[^a-z0-9]+/g, '-') + '-' + relISO(new Date()) + '.pdf');
+  } catch (e) {
+    alert('Não foi possível gerar o PDF agora. Verifique a conexão ou use o botão Imprimir e escolha "Salvar como PDF".');
+  } finally {
+    alvo.classList.remove('rel-pdf');
+    relRedesenharGraficos();
+    btn.disabled = false; btn.textContent = rotulo;
+  }
+}
+
+function relCSV() {
+  if (!_relDados) return;
+  var linhas = relLinhas(relFiltros());
+  var num = function(v) { return (v || 0).toFixed(2).replace('.', ','); };
+  var txt = function(s) { s = String(s || ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  var csv = 'Data;Origem;Entrada;Saída;Saldo\n' + linhas.map(function(l) {
+    return [txt(l.data), txt(l.origem), num(l.entrada), num(l.saida), num(l.saldo)].join(';');
+  }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'extrato-' + relNorm((_relDados.data.config || {}).nome || 'obra').replace(/[^a-z0-9]+/g, '-') + '-' + relISO(new Date()) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+}
 </script>
 
 <script>

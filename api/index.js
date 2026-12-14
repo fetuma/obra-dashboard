@@ -133,13 +133,11 @@ router.get('/dados', async (req, res) => {
 // ── ADMINISTRADOR (/adm) ── acesso só do arquiteto, a todas as obras.
 // Variáveis: ADMIN_USER e ADMIN_PASS_HASH (ou ADMIN_PASS, provisório).
 const admCookie = production ? '__Host-fc_adm' : 'fc_adm';
-const admLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false,
-  message: { erro: 'Muitas tentativas. Aguarde 15 minutos.' } });
 function admin() {
   const user = process.env.ADMIN_USER;
   return user ? { user: user.toLowerCase(), pass: process.env.ADMIN_PASS, hash: process.env.ADMIN_PASS_HASH } : null;
 }
-router.post('/adm/login', admLimit, async (req, res, next) => {
+router.post('/adm/login', async (req, res, next) => {
   try {
     const { user, pass } = req.body || {};
     if (typeof user !== 'string' || typeof pass !== 'string' || !user.trim() || !pass || user.length > 254 || pass.length > 256) return res.status(400).json({ erro: 'Dados inválidos' });

@@ -28,7 +28,7 @@ Página sem link no site, em `www.fc.arq.br/adm`, com login próprio e acesso à
 - `ADMIN_USER`: usuário do arquiteto (diferente dos clientes).
 - `ADMIN_PASS_HASH`: hash scrypt da senha (mínimo 12 caracteres), gerado com `node scripts/hash-password.js`. `ADMIN_PASS` em texto puro funciona só como provisório.
 
-Sem essas variáveis o /adm responde "Acesso de administrador não configurado". A sessão dura 2 h em cookie separado (`__Host-fc_adm`, audiência `studiofc-admin`): o login de cliente não abre o /adm e vice-versa. Limite de 5 tentativas a cada 15 min por IP. A página manda `noindex` e não é guardada pelo service worker.
+Sem essas variáveis o /adm responde "Acesso de administrador não configurado". A sessão dura 2 h em cookie separado (`__Host-fc_adm`, audiência `studiofc-admin`): o login de cliente não abre o /adm e vice-versa. Sem limite de tentativas (retirado a pedido); a proteção fica na senha forte com hash scrypt. A página manda `noindex` e não é guardada pelo service worker.
 
 ## Firewall e sessões
 

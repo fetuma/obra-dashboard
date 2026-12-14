@@ -21,6 +21,15 @@ A chave é opcional no script: enquanto API_SHARED_SECRET não estiver definida 
 
 Sem CLIENT_N_SCRIPT_KEY, a API mantém temporariamente GET para compatibilidade com a implantação antiga. Isso NÃO fecha o acesso direto ao script antigo. A URL não é mais enviada ao navegador; URLs anteriormente expostas devem ser substituídas por uma nova implantação, desativando a antiga. Revise também permissões de compartilhamento dos arquivos do Drive.
 
+## Painel do arquiteto (/adm)
+
+Página sem link no site, em `www.fc.arq.br/adm`, com login próprio e acesso às obras de todos os CLIENT_N. Variáveis na Vercel (Production), seguidas de Redeploy:
+
+- `ADMIN_USER`: usuário do arquiteto (diferente dos clientes).
+- `ADMIN_PASS_HASH`: hash scrypt da senha (mínimo 12 caracteres), gerado com `node scripts/hash-password.js`. `ADMIN_PASS` em texto puro funciona só como provisório.
+
+Sem essas variáveis o /adm responde "Acesso de administrador não configurado". A sessão dura 2 h em cookie separado (`__Host-fc_adm`, audiência `studiofc-admin`): o login de cliente não abre o /adm e vice-versa. Limite de 5 tentativas a cada 15 min por IP. A página manda `noindex` e não é guardada pelo service worker.
+
 ## Firewall e sessões
 
 O limitador em memória é apenas uma proteção por instância (10 tentativas por IP e por conta em 15 minutos). Em serverless, não garante limite global. Configure proteção de /api/login na Vercel ou armazenamento compartilhado para contadores antes de considerar a proteção contra força bruta completa. Não confiamos em X-Forwarded-For arbitrário; valide a topologia antes de habilitar trust proxy.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studiofc-v12';
+const CACHE_NAME = 'studiofc-v13';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -43,6 +43,7 @@ self.addEventListener('fetch', function(e) {
   if (e.request.url.includes('script.google.com')) return;
   if (e.request.url.includes('/trivor')) return;
   if (e.request.url.includes('/api/')) return;
+  if (new URL(e.request.url).pathname.indexOf('/adm') === 0) return;   // painel do arquiteto nunca vai para o cache
 
   var url = e.request.url;
   var isStatic = /\.(webp|png|jpg|gif|js|css|woff2?)$/.test(url) ||

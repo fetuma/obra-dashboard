@@ -1053,15 +1053,15 @@
     <!-- 4b. CONTA CORRENTE -->
     <div class="card card-full" id="ccCard" style="display:none;">
       <div class="card-title">Conta Corrente</div>
-      <div class="card-subtitle">extrato de entradas e saídas</div>
+      <div class="card-subtitle">extrato de saídas e entradas</div>
       <div class="cc-resumo">
-        <div><div class="num-label">Entradas</div><div class="med-num cc-in" id="ccEntradas">—</div></div>
         <div><div class="num-label">Saídas</div><div class="med-num cc-out" id="ccSaidas">—</div></div>
+        <div><div class="num-label">Entradas</div><div class="med-num cc-in" id="ccEntradas">—</div></div>
         <div><div class="num-label">Saldo</div><div class="med-num" id="ccSaldo">—</div></div>
       </div>
       <div class="cc-wrap">
         <table class="cc-table">
-          <thead><tr><th>Data</th><th>Origem</th><th>Entrada</th><th>Saída</th><th>Saldo</th></tr></thead>
+          <thead><tr><th>Data</th><th>Origem</th><th>Saída</th><th>Entrada</th><th>Saldo</th></tr></thead>
           <tbody id="ccBody"></tbody>
         </table>
       </div>
@@ -1132,7 +1132,7 @@
   </div><!-- /dash-grid -->
 
   <div class="page-footer">
-    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.7</span>
+    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.9.0</span>
   </div>
 
 </div>
@@ -1249,7 +1249,7 @@
   </div>
 
   <div class="page-footer">
-    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.7</span>
+    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.9.0</span>
   </div>
 </div>
 
@@ -1264,7 +1264,7 @@
   </div>
 
   <div class="page-footer">
-    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.8.7</span>
+    © 2026 by Studio FC — Todos os direitos reservados &nbsp;·&nbsp; <span style="opacity:0.5;">v1.9.0</span>
   </div>
 </div>
 
@@ -1551,8 +1551,8 @@ function desenharExtrato() {
     return '<tr>' +
       '<td>' + escapeHTML(dataCurta(l.data)) + '</td>' +
       '<td>' + escapeHTML(l.origem || '—') + '</td>' +
-      '<td class="cc-in">' + fmtNum(l.entrada) + '</td>' +
       '<td class="cc-out">' + fmtNum(l.saida) + '</td>' +
+      '<td class="cc-in">' + fmtNum(l.entrada) + '</td>' +
       '<td' + (l.saldo < 0 ? ' class="cc-neg"' : '') + '>' + (fmtNum(l.saldo) || '0,00') + '</td>' +
     '</tr>';
   }).join('');
@@ -2242,8 +2242,8 @@ function desenharRelatorio() {
     kpi('Índice de prazo', relIdxTxt(idp), '≥ 1,00: em dia ou adiantada', tomIdx(idp)),
     kpi('Custo projetado ao final', eac ? fmt(eac) : '—', eac && orc ? relPct(Math.abs(eac / orc * 100 - 100)) + (eac > orc ? ' acima' : ' abaixo') + ' do orçamento' : 'precisa do avanço físico', eac && orc ? (eac > orc ? 'ruim' : 'bom') : ''),
     kpi('Saldo devedor', fmt(R.saldoDev), R.saldoDev >= 0 ? 'a pagar' : 'crédito disponível', R.saldoDev > 0 ? 'ruim' : 'bom'),
-    kpi('Entradas no período', fmt(ent), linhas.filter(function(l) { return l.entrada; }).length + ' lançamentos', 'bom'),
     kpi('Saídas no período', fmt(sai), linhas.filter(function(l) { return l.saida; }).length + ' lançamentos', 'neutro'),
+    kpi('Entradas no período', fmt(ent), linhas.filter(function(l) { return l.entrada; }).length + ' lançamentos', 'bom'),
     kpi('Saldo do período', fmt(ent - sai), 'entradas − saídas', ent - sai < 0 ? 'ruim' : 'bom'),
     kpi('Gasto médio mensal', nMeses ? fmt(sai / nMeses) : '—', nMeses + (nMeses === 1 ? ' mês' : ' meses') + ' com movimento')
   ].join('');
@@ -2339,8 +2339,8 @@ function desenharRelatorio() {
       type: 'bar',
       data: { labels: mk.map(relMesTxt), datasets: [
         { type: 'line', label: 'Saldo acumulado', data: mk.map(function(k) { sAc += fm[k].e - fm[k].s; return Math.round(sAc); }), borderColor: '#555', pointRadius: 3, tension: .25, order: 0 },
-        { type: 'bar', label: 'Entradas', data: mk.map(function(k) { return Math.round(fm[k].e); }), backgroundColor: 'rgba(29,158,117,0.8)', borderRadius: 3, order: 1 },
-        { type: 'bar', label: 'Saídas', data: mk.map(function(k) { return Math.round(fm[k].s); }), backgroundColor: 'rgba(232,104,26,0.85)', borderRadius: 3, order: 1 }
+        { type: 'bar', label: 'Saídas', data: mk.map(function(k) { return Math.round(fm[k].s); }), backgroundColor: 'rgba(232,104,26,0.85)', borderRadius: 3, order: 1 },
+        { type: 'bar', label: 'Entradas', data: mk.map(function(k) { return Math.round(fm[k].e); }), backgroundColor: 'rgba(29,158,117,0.8)', borderRadius: 3, order: 1 }
       ] },
       options: {
         interaction: { mode: 'index', intersect: false },
@@ -2468,12 +2468,12 @@ function desenharRelatorio() {
   var ext = linhas.slice().reverse();
   relEl('relExtNota').textContent = ext.length + ' lançamento' + (ext.length === 1 ? '' : 's') + (ativos.length ? ' no filtro' : '') +
     ' · o saldo é o acumulado da obra na data de cada lançamento';
-  relEl('relExt').innerHTML = ext.length ? '<thead><tr><th>Data</th><th>Origem</th><th class="n">Entrada</th><th class="n">Saída</th><th class="n">Saldo</th></tr></thead><tbody>' +
+  relEl('relExt').innerHTML = ext.length ? '<thead><tr><th>Data</th><th>Origem</th><th class="n">Saída</th><th class="n">Entrada</th><th class="n">Saldo</th></tr></thead><tbody>' +
     ext.map(function(l) {
       return '<tr><td>' + escapeHTML(l.data || '—') + '</td><td>' + escapeHTML(l.origem || '—') + '</td>' +
-        '<td class="n cc-in">' + fmtNum(l.entrada) + '</td><td class="n cc-out">' + fmtNum(l.saida) + '</td>' +
+        '<td class="n cc-out">' + fmtNum(l.saida) + '</td><td class="n cc-in">' + fmtNum(l.entrada) + '</td>' +
         '<td class="n' + (l.saldo < 0 ? ' cc-neg' : '') + '">' + (fmtNum(l.saldo) || '0,00') + '</td></tr>';
-    }).join('') + '</tbody><tfoot><tr><td colspan="2">Total do período</td><td class="n cc-in">' + fmtNum(ent) + '</td><td class="n cc-out">' + fmtNum(sai) + '</td>' +
+    }).join('') + '</tbody><tfoot><tr><td colspan="2">Total do período</td><td class="n cc-out">' + fmtNum(sai) + '</td><td class="n cc-in">' + fmtNum(ent) + '</td>' +
     '<td class="n' + (ent - sai < 0 ? ' cc-neg' : '') + '">' + (fmtNum(ent - sai) || '0,00') + '</td></tr></tfoot>'
     : '<tbody><tr><td class="rel-vazio">Nenhum lançamento neste filtro.</td></tr></tbody>';
 }
@@ -2500,6 +2500,8 @@ function relCarregarLibs() {
 function relRedesenharGraficos(capturando) {
   Object.keys(_relCharts).forEach(function(k) {
     var c = _relCharts[k];
+    c.stop();                                                  // termina animação antes da captura
+    c.options.animation = capturando ? false : { duration: 350 };
     c.options.plugins.tooltip.enabled = !capturando;           // sem tooltip do mouse no PDF
     c.setActiveElements([]);
     c.resize(); c.update('none');
@@ -2520,34 +2522,44 @@ async function relPDF(btn) {
     var canvas = await html2canvas(alvo, { scale: escala, backgroundColor: '#ffffff', useCORS: true, logging: false,
       windowWidth: 1200, scrollX: 0, scrollY: 0 });
 
-    // Pontos onde a página pode ser cortada: início de cartões, indicadores e linhas de tabela
+    // Pontos onde a página pode ser cortada. Nunca logo abaixo de um título:
+    // dentro de tabela só a partir da 3ª linha (título + cabeçalho + 2 linhas
+    // ficam juntos), e a página seguinte repete o cabeçalho da tabela.
     var base = alvo.getBoundingClientRect().top;
-    var cortes = Array.prototype.map.call(alvo.querySelectorAll('.rel-kpis, .rel-kpi, .rel-card, .rel-tab tr, .rel-rodape'), function(el) {
-      return Math.round((el.getBoundingClientRect().top - base) * escala);
-    }).filter(function(y) { return y > 0; }).sort(function(a, b) { return a - b; });
+    var yDe = function(el, lado) { return Math.round((el.getBoundingClientRect()[lado || 'top'] - base) * escala); };
+    var cortes = Array.prototype.map.call(alvo.querySelectorAll('.rel-kpis, .rel-kpi, .rel-card, .rel-rodape'), function(el) {
+      return { y: yDe(el), cab: null };
+    });
+    alvo.querySelectorAll('.rel-tab').forEach(function(tab) {
+      var th = tab.tHead, cab = th ? [yDe(th), yDe(th, 'bottom')] : null;
+      tab.querySelectorAll('tbody tr:nth-child(n+3), tfoot tr').forEach(function(tr) { cortes.push({ y: yDe(tr), cab: cab }); });
+    });
+    cortes = cortes.filter(function(c) { return c.y > 0; }).sort(function(a, b) { return a.y - b.y; });
 
     var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     var margem = 8, larguraMM = 210 - margem * 2, alturaMM = 297 - margem * 2 - 6;
     var alturaPag = Math.floor(canvas.width * alturaMM / larguraMM);   // altura útil da página em px do canvas
-    var inicio = 0, totalPag = [];
+    var inicio = 0, cabAtual = null, totalPag = [];
     while (inicio < canvas.height - 2) {
-      var limite = inicio + alturaPag, corte = limite;
+      var cabH = cabAtual ? cabAtual[1] - cabAtual[0] : 0;
+      var limite = inicio + alturaPag - cabH, corte = limite, prox = null;
       if (limite < canvas.height) {
-        var bons = cortes.filter(function(y) { return y > inicio + alturaPag * 0.35 && y <= limite; });
-        if (bons.length) corte = bons[bons.length - 1];
+        var bons = cortes.filter(function(c) { return c.y > inicio + alturaPag * 0.35 && c.y <= limite; });
+        if (bons.length) { corte = bons[bons.length - 1].y; prox = bons[bons.length - 1].cab; }
       } else corte = canvas.height;
-      totalPag.push([inicio, corte]);
-      inicio = corte;
+      totalPag.push({ de: inicio, ate: corte, cab: cabAtual });
+      inicio = corte; cabAtual = prox;
     }
-    totalPag.forEach(function(faixa, i) {
-      var h = faixa[1] - faixa[0];
+    totalPag.forEach(function(pg, i) {
+      var h = pg.ate - pg.de, ch = pg.cab ? pg.cab[1] - pg.cab[0] : 0;
       var pedaco = document.createElement('canvas');
-      pedaco.width = canvas.width; pedaco.height = h;
+      pedaco.width = canvas.width; pedaco.height = ch + h;
       var ctx = pedaco.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pedaco.width, h);
-      ctx.drawImage(canvas, 0, faixa[0], canvas.width, h, 0, 0, canvas.width, h);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pedaco.width, pedaco.height);
+      if (ch) ctx.drawImage(canvas, 0, pg.cab[0], canvas.width, ch, 0, 0, canvas.width, ch);   // cabeçalho repetido
+      ctx.drawImage(canvas, 0, pg.de, canvas.width, h, 0, ch, canvas.width, h);
       if (i > 0) pdf.addPage();
-      pdf.addImage(pedaco.toDataURL('image/jpeg', 0.92), 'JPEG', margem, margem, larguraMM, h * larguraMM / canvas.width);
+      pdf.addImage(pedaco.toDataURL('image/jpeg', 0.92), 'JPEG', margem, margem, larguraMM, pedaco.height * larguraMM / canvas.width);
       pdf.setFontSize(8); pdf.setTextColor(140);
       pdf.text('Studio FC · ' + ((_relDados.data.config || {}).nome || 'Obra') + ' · página ' + (i + 1) + ' de ' + totalPag.length, 105, 292, { align: 'center' });
     });
@@ -2566,8 +2578,8 @@ function relCSV() {
   var linhas = relLinhas(relFiltros());
   var num = function(v) { return (v || 0).toFixed(2).replace('.', ','); };
   var txt = function(s) { s = String(s || ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  var csv = 'Data;Origem;Entrada;Saída;Saldo\n' + linhas.map(function(l) {
-    return [txt(l.data), txt(l.origem), num(l.entrada), num(l.saida), num(l.saldo)].join(';');
+  var csv = 'Data;Origem;Saída;Entrada;Saldo\n' + linhas.map(function(l) {
+    return [txt(l.data), txt(l.origem), num(l.saida), num(l.entrada), num(l.saldo)].join(';');
   }).join('\n');
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));

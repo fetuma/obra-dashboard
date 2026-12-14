@@ -9,6 +9,11 @@
       "source": "/trivor",
       "destination": "/trivor/",
       "permanent": false
+    },
+    {
+      "source": "/adm",
+      "destination": "/adm/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -84,6 +89,17 @@
           "key": "Content-Security-Policy",
           "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         }
+      ]
+    },
+    {
+      "source": "/adm/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }
       ]
     },
     {

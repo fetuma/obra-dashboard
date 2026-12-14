@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Painel do arquiteto · Studio FC</title>
+<link rel="icon" type="image/gif" href="/icons/favicon.gif">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" defer></script>
+<style>
+  :root { --orange:#E8681A; --orange-pale:#FFF0E6; --bg:#F5F5F7; --border:#E2E2E2; --text:#111; --muted:#444; --dark:#666;
+          --verde:#1D9E75; --verm:#C0392B; --amar:#D4A017; --radius:10px; --shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.05); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px 'DM Sans',sans-serif; }
+  h1,h2,h3 { font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.04em; margin:0; }
+  button { font:600 12px 'DM Sans',sans-serif; padding:7px 14px; border-radius:20px; border:1px solid var(--border); background:#fff; color:var(--muted); cursor:pointer; }
+  button:hover { border-color:var(--orange); color:var(--orange); }
+  button.pri { background:var(--orange); border-color:var(--orange); color:#fff; }
+  button:disabled { opacity:.5; cursor:wait; }
+  input, select { font:13px 'DM Sans',sans-serif; padding:7px 9px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--text); }
+
+  /* Login */
+  #login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-box { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); padding:28px; width:100%; max-width:340px; border-top:4px solid var(--orange); }
+  .login-box h1 { font-size:24px; margin-bottom:4px; }
+  .login-box p { color:var(--dark); font-size:12px; margin:0 0 16px; }
+  .login-box label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dark); font-weight:600; margin:10px 0 4px; }
+  .login-box input { width:100%; }
+  .login-box button { width:100%; margin-top:16px; padding:10px; }
+  .erro { color:var(--verm); font-size:12px; margin-top:10px; min-height:16px; }
+
+  /* Painel */
+  #painel[hidden], #login[hidden] { display:none; }
+  .wrap { max-width:1240px; margin:0 auto; padding:20px 18px 60px; }
+  .topo { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; border-bottom:3px solid var(--orange); padding-bottom:12px; }
+  .kicker { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--orange); font-weight:700; }
+  .topo h1 { font-size:30px; }
+  .sub { font-size:12px; color:var(--dark); margin-top:2px; }
+  .acoes { display:flex; gap:8px; flex-wrap:wrap; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:flex-end; background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; margin:14px 0; }
+  .ctrl label { display:flex; flex-direction:column; gap:3px; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--dark); font-weight:600; }
+  .ctrl input[type=number] { width:90px; }
+  .aviso { font-size:12px; color:var(--dark); margin:-4px 2px 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; margin-bottom:14px; }
+  .kpi { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; border-left:3px solid var(--border); }
+  .kpi.bom { border-left-color:var(--verde); } .kpi.ruim { border-left-color:var(--verm); } .kpi.neutro { border-left-color:var(--orange); }
+  .kpi-l { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--dark); font-weight:600; }
+  .kpi-v { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi-s { font-size:11px; color:var(--dark); }
+  .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:900px) { .grid { grid-template-columns:1fr 1fr; } }
+  .card { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); padding:14px 16px; min-width:0; }
+  .card.full { grid-column:1 / -1; }
+  .card h2 { font-size:17px; }
+  .nota { font-size:11px; color:var(--dark); margin:2px 0 10px; line-height:1.45; }
+  .chart { position:relative; height:280px; }
+  .tab-wrap { overflow:auto; border:1px solid var(--border); border-radius:8px; max-height:520px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
+  th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--dark); border-bottom:2px solid var(--border); padding:7px 6px; background:#fff; position:sticky; top:0; white-space:nowrap; }
+  td { padding:6px; border-bottom:1px solid #eee; }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  tfoot td { font-weight:700; border-top:2px solid var(--border); }
+  .pos { color:var(--verm); } .neg { color:var(--verde); }
+  .tag { display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+  .tag.alta { background:#fde8e6; color:var(--verm); } .tag.media { background:#fff4d6; color:#9a7300; }
+  .tag.info { background:#eef1f5; color:#4a5568; } .tag.ok { background:#e3f5ee; color:var(--verde); }
+  .sug { display:grid; gap:8px; }
+  .sug-item { border:1px solid var(--border); border-left:4px solid var(--border); border-radius:8px; padding:10px 12px; break-inside:avoid; }
+  .sug-item.alta { border-left-color:var(--verm); } .sug-item.media { border-left-color:var(--amar); } .sug-item.info { border-left-color:#8a96a8; } .sug-item.ok { border-left-color:var(--verde); }
+  .sug-t { font-weight:700; font-size:13px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .sug-x { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5; }
+  .sug-a { font-size:12px; margin-top:4px; color:var(--text); }
+  .sug-a b { color:var(--orange); }
+  .vazio { color:var(--dark); font-size:12px; text-align:center; padding:18px 0; }
+  .rodape { text-align:center; font-size:10px; color:var(--dark); margin-top:18px; }
+  /* Captura do PDF */
+  .wrap.pdf { width:1100px; max-width:none; background:#fff; padding:16px; }
+  .pdf .no-print { display:none !important; }
+  .pdf .grid { grid-template-columns:1fr 1fr; }
+  .pdf .tab-wrap { max-height:none; overflow:visible; }
+  .pdf th { position:static; }
+  .pdf .card, .pdf .kpi { box-shadow:none; border:1px solid #e2e2e2; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="login-box" onsubmit="entrar(event)">
+    <h1>Painel do arquiteto</h1>
+    <p>Acesso restrito.</p>
+    <label for="admUser">Usuário</label>
+    <input id="admUser" autocomplete="username" required>
+    <label for="admPass">Senha</label>
+    <input id="admPass" type="password" autocomplete="current-password" required>
+    <button class="pri" type="submit" id="btnEntrar">Entrar</button>
+    <div class="erro" id="loginErro"></div>
+  </form>
+</div>
+
+<div id="painel" hidden>
+  <div class="wrap" id="conteudo">
+    <div class="topo">
+      <div>
+        <div class="kicker">Studio FC · relatório técnico</div>
+        <h1 id="titulo">Carteira de obras</h1>
+        <div class="sub" id="subtitulo"></div>
+      </div>
+      <div class="acoes no-print">
+        <button class="pri" onclick="baixarPDF(this)">⇩ Baixar PDF</button>
+        <button onclick="baixarTabelaBase()">⇩ Tabela R$/m² (CSV)</button>
+        <button onclick="carregar(true)" id="btnAtualizar">↻ Atualizar</button>
+        <button onclick="sair()">Sair</button>
+      </div>
+    </div>
+
+    <div class="ctrl no-print" oninput="redesenhar()">
+      <label>Obra em análise <select id="selObra"></select></label>
+      <label>Margem de segurança (%) <input type="number" id="margem" value="5" min="0" max="50" step="1"></label>
+      <label>Fora da curva acima de (%) <input type="number" id="limite" value="15" min="1" max="100" step="1"></label>
+      <label>Obra considerada concluída a partir de (%) <input type="number" id="corte" value="90" min="50" max="100" step="5"></label>
+    </div>
+    <div class="aviso" id="aviso"></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid">
+      <div class="card full">
+        <h2>Sugestões</h2>
+        <div class="nota">Geradas a partir do previsto × realizado por m², do avanço físico, do prazo e da conta corrente. Use como ponto de partida para revisar orçamentos.</div>
+        <div class="sug" id="sugestoes"></div>
+      </div>
+
+      <div class="card full">
+        <h2>Tabela de referência R$/m² para novos orçamentos</h2>
+        <div class="nota" id="notaBase"></div>
+        <div class="chart" id="baseWrap"><canvas id="cBase"></canvas></div>
+        <div class="tab-wrap" style="margin-top:12px"><table id="tBase"></table></div>
+      </div>
+
+      <div class="card full" id="cardDetalhe">
+        <h2 id="tituloDetalhe">Categorias da obra</h2>
+        <div class="nota">Previsto e realizado por m² de cada categoria, comparados à média das outras obras da carteira.</div>
+        <div class="chart" id="detWrap"><canvas id="cDet"></canvas></div>
+        <div class="tab-wrap" style="margin-top:12px"><table id="tDet"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>R$/m² por obra</h2>
+        <div class="nota">Custo por m² previsto e realizado em cada obra.</div>
+        <div class="chart"><canvas id="cObras"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Físico × financeiro</h2>
+        <div class="nota">Cada ponto é uma obra. Acima da diagonal: gastou mais do que executou.</div>
+        <div class="chart"><canvas id="cFisFin"></canvas></div>
+      </div>
+
+      <div class="card full">
+        <h2>Carteira</h2>
+        <div class="nota">Indicadores de todas as obras. IDC = avanço físico ÷ % do orçamento gasto (≥ 1 é bom). IDP = avanço físico ÷ % do prazo decorrido.</div>
+        <div class="tab-wrap"><table id="tCarteira"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Prazo previsto × projetado</h2>
+        <div class="nota">Duração em dias corridos. Projetado = dias decorridos ÷ avanço físico.</div>
+        <div class="chart"><canvas id="cPrazo"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Concentração de fornecedores</h2>
+        <div class="nota" id="notaForn"></div>
+        <div class="chart"><canvas id="cForn"></canvas></div>
+      </div>
+    </div>
+    <div class="rodape">Studio FC · uso interno · <span id="geradoEm"></span></div>
+  </div>
+</div>
+
+<script>
+// ── Painel do arquiteto ── dados de todas as obras via /api/adm/obras
+var OBRAS = [], GRAF = {}, _libs = null;
+var CINZA = 'rgba(120,120,120,0.55)', LARANJA = '#E8681A', VERDE = '#1D9E75', VERM = '#C0392B';
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmt(v) { return (v === null || v === undefined || !isFinite(v)) ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function fmt0(v) { return (v === null || v === undefined || !isFinite(v)) ? '—' : 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+function pct(v, casas) { return (v === null || v === undefined || !isFinite(v)) ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: casas === undefined ? 1 : casas }) + '%'; }
+function sinal(v) { return v > 0 ? '+' : ''; }
+function num2(v) { return (v === null || !isFinite(v)) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function chave(s) { return String(s || '').trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' '); }
+function dataBR(s) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim()); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; }
+function mediana(a) { if (!a.length) return null; var b = a.slice().sort(function(x, y) { return x - y; }), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; }
+function media(a) { return a.length ? a.reduce(function(s, x) { return s + x; }, 0) / a.length : null; }
+function param(id, def) { var v = parseFloat($(id).value); return isFinite(v) ? v : def; }
+
+// ── Sessão ──
+async function entrar(e) {
+  e.preventDefault();
+  var btn = $('btnEntrar'); btn.disabled = true; $('loginErro').textContent = '';
+  try {
+    var r = await fetch('/api/adm/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: $('admUser').value, pass: $('admPass').value }) });
+    var j = await r.json().catch(function() { return {}; });
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
+    $('admPass').value = '';
+    await carregar(false);
+  } catch (err) { $('loginErro').textContent = err.message; }
+  finally { btn.disabled = false; }
+}
+async function sair() {
+  await fetch('/api/adm/logout', { method: 'POST', credentials: 'same-origin' }).catch(function() {});
+  OBRAS = []; $('painel').hidden = true; $('login').hidden = false;
+}
+async function carregar(refresh) {
+  var btn = $('btnAtualizar'); btn.disabled = true; btn.textContent = 'Carregando…';
+  try {
+    var r = await fetch('/api/adm/obras' + (refresh ? '?refresh=1' : ''), { credentials: 'same-origin', cache: 'no-store' });
+    if (r.status === 401) { $('painel').hidden = true; $('login').hidden = false; return; }
+    if (!r.ok) throw new Error('Dados indisponíveis');
+    mostrar((await r.json()).obras || []);
+  } catch (err) {
+    if (!$('painel').hidden) $('aviso').textContent = 'Erro ao atualizar: ' + err.message;
+    else { $('login').hidden = false; $('loginErro').textContent = err.message; }
+  } finally { btn.disabled = false; btn.textContent = '↻ Atualizar'; }
+}
+
+// ── Métricas por obra ──
+function metricas(o) {
+  var d = o.data || {}, c = d.config || {};
+  var area = +c.area || 0;
+  var orc = d.totalPrevisto || c.orcamento || 0, real = d.totalGeral || 0;
+  var fis = typeof c.pctConcluido === 'number' ? c.pctConcluido : (typeof d.totalCronograma === 'number' ? d.totalCronograma : null);
+  if (fis === null && d.cronograma && d.cronograma.length) fis = media(d.cronograma.map(function(x) { return x.pct || 0; }));
+  var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  var ini = dataBR(c.dataInicio), fim = dataBR(c.dataFim);
+  var durPrev = ini && fim ? Math.round((fim - ini) / 864e5) : null;
+  var decorrido = ini ? Math.max(0, Math.round((hoje - ini) / 864e5)) : null;
+  var pctPrazo = durPrev ? Math.min(100, decorrido / durPrev * 100) : null;
+  var pctFin = orc ? real / orc * 100 : null;
+  var durProj = fis > 0 && decorrido ? Math.round(decorrido / (fis / 100)) : null;
+  var saldoDev = typeof c.saldoDevedor === 'number' ? c.saldoDevedor : (typeof c._saldoDevedor === 'number' ? c._saldoDevedor : null);
+  var cats = (d.categorias || []).map(function(x) {
+    var p = x.previsto || 0, r = x.debito || 0;
+    return { nome: String(x.categoria || '').trim(), key: chave(x.categoria), p: p, r: r, pm2: area ? p / area : null, rm2: area ? r / area : null };
+  }).filter(function(x) { return x.key && x.key !== 'TOTAL' && x.key !== 'TOTAL GERAL' && (x.p || x.r); });
+  var forn = {};
+  ((d.contaCorrente && d.contaCorrente.linhas) || []).forEach(function(l) { if (l.saida) forn[l.origem || '—'] = (forn[l.origem || '—'] || 0) + l.saida; });
+  return {
+    id: o.id, nome: c.nome || ('Obra ' + o.id), ok: o.ok, area: area, orc: orc, real: real, fis: fis, pctFin: pctFin,
+    ini: c.dataInicio || '', fim: c.dataFim || '', durPrev: durPrev, decorrido: decorrido, pctPrazo: pctPrazo, durProj: durProj,
+    idc: fis !== null && pctFin ? fis / pctFin : null, idp: fis !== null && pctPrazo ? fis / pctPrazo : null,
+    eac: fis ? real / (fis / 100) : null, saldoDev: saldoDev, cats: cats, forn: forn,
+    pm2: area && orc ? orc / area : null, rm2: area ? real / area : null, temPct: typeof c.pctConcluido === 'number'
+  };
+}
+
+// Referência por categoria em toda a carteira. A categoria só vira base de
+// "realizado" quando já fechou: estourou o previsto ou a obra passou do corte.
+function referencia(M, margem, corte) {
+  var mapa = {};
+  M.forEach(function(m) {
+    if (!m.area) return;
+    m.cats.forEach(function(c) {
+      var b = mapa[c.key] || (mapa[c.key] = { nome: c.nome, key: c.key, prev: [], real: [], refs: [], obras: [] });
+      if (c.p) b.prev.push(c.pm2);
+      var fechada = c.r >= c.p || (m.fis !== null && m.fis >= corte);
+      if (c.r && fechada) b.real.push(c.rm2);
+      b.refs.push(fechada && c.r ? c.rm2 * (1 + margem / 100) : (c.p ? c.pm2 : c.rm2 * (1 + margem / 100)));
+      b.obras.push({ nome: m.nome, pm2: c.pm2, rm2: c.rm2, fechada: fechada });
+    });
+  });
+  return Object.keys(mapa).map(function(k) {
+    var b = mapa[k];
+    b.prevMed = media(b.prev); b.realMed = media(b.real); b.realMediana = mediana(b.real);
+    b.realMin = b.real.length ? Math.min.apply(null, b.real) : null; b.realMax = b.real.length ? Math.max.apply(null, b.real) : null;
+    b.sug = mediana(b.refs);
+    b.delta = b.prevMed ? (b.sug / b.prevMed - 1) * 100 : null;
+    b.acao = !b.prevMed ? 'incluir' : (b.delta > 3 ? 'aumentar' : (b.delta < -3 ? 'reduzir' : 'manter'));
+    return b;
+  }).sort(function(a, b) { return (b.sug || 0) - (a.sug || 0); });
+}
+
+// ── Sugestões ──
+function sugestoes(M, ref, alvo, prm) {
+  var out = [], lim = prm.limite, refMap = {};
+  ref.forEach(function(b) { refMap[b.key] = b; });
+  var lista = alvo ? [alvo] : M;
+  var add = function(nivel, titulo, texto, acao, obra) { out.push({ nivel: nivel, titulo: titulo, texto: texto, acao: acao, obra: obra }); };
+
+  lista.forEach(function(m) {
+    var tag = alvo ? '' : m.nome;
+    if (!m.area) add('info', 'Área não informada', 'Sem a área (DADOS!B2) não dá para calcular R$/m² nem entrar na tabela de referência.', 'Preencher a área construída da obra.', tag);
+    if (!m.temPct) add('info', '% concluído não informado', 'O avanço físico está sendo estimado pela média do cronograma.', 'Preencher DADOS!B4 com o % real da obra.', tag);
+    if (!m.ini) add('info', 'Data de início ausente', 'Sem início e prazo não há análise de cronograma.', 'Preencher a data de início e o prazo em dias.', tag);
+
+    m.cats.forEach(function(c) {
+      var b = refMap[c.key];
+      if (!c.p && c.r) {
+        add('alta', c.nome + ': gasto sem previsão',
+          'Saiu ' + fmt(c.r) + (m.area ? ' (' + fmt(c.rm2) + '/m²)' : '') + ' numa categoria que não estava no orçamento.',
+          m.area ? 'Incluir no orçamento base com <b>' + fmt(c.rm2 * (1 + prm.margem / 100)) + '/m²</b>.' : 'Incluir a categoria no orçamento base.', tag);
+        return;
+      }
+      if (!c.p) return;
+      var dv = (c.r - c.p) / c.p * 100;
+      if (dv > lim) {
+        add('alta', c.nome + ': estourou ' + pct(dv, 0),
+          'Previsto ' + fmt(c.p) + (m.area ? ' (' + fmt(c.pm2) + '/m²)' : '') + ', realizado ' + fmt(c.r) + (m.area ? ' (' + fmt(c.rm2) + '/m²)' : '') + '.',
+          m.area ? 'Em novos orçamentos, subir de ' + fmt(c.pm2) + ' para <b>' + fmt(c.rm2 * (1 + prm.margem / 100)) + '/m²</b> (realizado + ' + prm.margem + '% de margem).' : 'Revisar o valor base desta categoria.', tag);
+      } else if (dv < -lim && m.fis !== null && m.fis >= prm.corte && c.r > 0) {
+        add('media', c.nome + ': sobrou ' + pct(-dv, 0),
+          'Com a obra em ' + pct(m.fis, 0) + ', gastou ' + fmt(c.r) + ' de ' + fmt(c.p) + ' previstos.',
+          m.area ? 'Dá para reduzir a base para <b>' + fmt(c.rm2 * (1 + prm.margem / 100)) + '/m²</b> e ficar mais competitivo.' : 'Avaliar redução do valor base.', tag);
+      } else if (!c.r && m.fis !== null && m.fis >= 70) {
+        add('info', c.nome + ': previsto e ainda sem gasto',
+          'Obra em ' + pct(m.fis, 0) + ' e nenhum lançamento nesta categoria (' + fmt(c.p) + ' previstos).',
+          'Conferir se foi executada, se entrou em outra categoria ou se pode sair do escopo.', tag);
+      }
+      if (b && b.realMed && b.real.length >= 2 && c.r && m.area) {
+        var fora = (c.rm2 - b.realMed) / b.realMed * 100;
+        if (Math.abs(fora) > lim * 2) add('media', c.nome + ': fora da curva da carteira',
+          'Esta obra fez ' + fmt(c.rm2) + '/m²; a média das obras é ' + fmt(b.realMed) + '/m² (' + sinal(fora) + pct(fora, 0) + ').',
+          fora > 0 ? 'Investigar padrão de acabamento, fornecedor ou retrabalho.' : 'Registrar o que deu certo (fornecedor, solução) para repetir.', tag);
+      }
+    });
+
+    if (m.idc !== null && m.idc < 0.95)
+      add('alta', 'Gasto à frente do físico', 'Executou ' + pct(m.fis, 0) + ' da obra e já gastou ' + pct(m.pctFin, 0) + ' do orçamento (IDC ' + num2(m.idc) + ').',
+        'Custo final projetado ' + fmt(m.eac) + ' (' + sinal(m.eac - m.orc) + fmt(m.eac - m.orc) + '). Rever compras antecipadas e escopo.', tag);
+    if (m.idp !== null && m.idp < 0.9 && m.durProj && m.durPrev)
+      add('media', 'Prazo: execução atrasada', 'Duração prevista ' + m.durPrev + ' dias; no ritmo atual a obra leva cerca de ' + m.durProj + ' dias (+' + (m.durProj - m.durPrev) + ').',
+        'Em obras parecidas, prever <b>' + Math.round(m.durProj * 1.05) + ' dias</b> ou reforçar a equipe nas etapas críticas.', tag);
+    if (m.saldoDev && m.real && m.saldoDev / m.real > 0.15)
+      add('media', 'Saldo devedor alto', fmt(m.saldoDev) + ' em aberto, ' + pct(m.saldoDev / m.real * 100, 0) + ' do realizado.', 'Combinar cronograma de pagamentos com o cliente antes das próximas compras.', tag);
+    var tot = 0, top = null;
+    Object.keys(m.forn).forEach(function(k) { tot += m.forn[k]; if (!top || m.forn[k] > m.forn[top]) top = k; });
+    if (top && tot && m.forn[top] / tot > 0.35)
+      add('info', 'Fornecedor concentrado', esc(top) + ' recebeu ' + pct(m.forn[top] / tot * 100, 0) + ' das saídas da conta corrente.', 'Pedir cotações alternativas ou negociar desconto por volume.', tag);
+  });
+
+  // Carteira: categorias que estouram de forma recorrente e reserva técnica
+  if (!alvo) {
+    ref.forEach(function(b) {
+      var est = b.obras.filter(function(o) { return o.pm2 && o.rm2 > o.pm2 * (1 + lim / 100); });
+      if (est.length >= 2) add('alta', b.nome + ': estoura em ' + est.length + ' obras', est.map(function(o) { return esc(o.nome); }).join(', ') + '.',
+        'Atualizar a tabela base para <b>' + fmt(b.sug) + '/m²</b> (hoje a média prevista é ' + fmt(b.prevMed) + '/m²).', '');
+    });
+  }
+  var comEac = lista.filter(function(m) { return m.eac && m.orc; });
+  if (comEac.length) {
+    var desv = media(comEac.map(function(m) { return (m.eac / m.orc - 1) * 100; }));
+    if (desv > 2) add('media', 'Reserva técnica', 'Em média o custo final projetado fica ' + pct(desv, 0) + ' acima do orçado.',
+      'Incluir reserva técnica de <b>' + Math.ceil(Math.max(5, desv)) + '%</b> nos próximos orçamentos.', alvo ? '' : 'Carteira');
+  }
+  if (!out.length) add('ok', 'Nada fora da curva', 'Nenhuma categoria passou do limite de ' + lim + '% e os índices estão saudáveis.', 'Manter a tabela base atual.', '');
+  var ordem = { alta: 0, media: 1, info: 2, ok: 3 };
+  return out.sort(function(a, b) { return ordem[a.nivel] - ordem[b.nivel]; });
+}
+
+// ── Desenho ──
+function grafico(id, cfg) {
+  if (GRAF[id]) { GRAF[id].destroy(); delete GRAF[id]; }
+  if (!cfg || typeof Chart === 'undefined') return;
+  cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: { duration: 300 } }, cfg.options || {});
+  GRAF[id] = new Chart($(id), cfg);
+}
+var eixoR = { ticks: { font: { size: 10 }, callback: function(v) { return 'R$ ' + v.toLocaleString('pt-BR'); } }, grid: { color: 'rgba(0,0,0,0.06)' } };
+
+function mostrar(obras) {
+  OBRAS = obras;
+  $('login').hidden = true; $('painel').hidden = false;
+  var sel = $('selObra'), atual = sel.value;
+  sel.innerHTML = '<option value="">Todas as obras (carteira)</option>' + obras.filter(function(o) { return o.ok; }).map(function(o) {
+    return '<option value="' + esc(o.id) + '">' + esc((o.data.config || {}).nome || 'Obra ' + o.id) + '</option>';
+  }).join('');
+  if (atual && sel.querySelector('option[value="' + CSS.escape(atual) + '"]')) sel.value = atual;
+  var falhas = obras.filter(function(o) { return !o.ok; }).map(function(o) { return 'CLIENT_' + o.id; });
+  $('aviso').textContent = (falhas.length ? 'Sem dados de: ' + falhas.join(', ') + ' (planilha indisponível). ' : '') +
+    obras.filter(function(o) { return o.ok; }).length + ' obra(s) carregada(s).';
+  redesenhar();
+}
+
+function redesenhar() {
+  if (!OBRAS.length) return;
+  var prm = { margem: param('margem', 5), limite: param('limite', 15), corte: param('corte', 90) };
+  var M = OBRAS.filter(function(o) { return o.ok; }).map(metricas);
+  var alvo = M.filter(function(m) { return m.id === $('selObra').value; })[0] || null;
+  var ref = referencia(M, prm.margem, prm.corte);
+  var sel = alvo ? [alvo] : M;
+
+  $('titulo').textContent = alvo ? alvo.nome : 'Carteira de obras';
+  $('subtitulo').textContent = alvo
+    ? (alvo.area ? alvo.area + ' m²' : 'área não informada') + (alvo.ini ? ' · início ' + alvo.ini : '') + (alvo.fim ? ' · término previsto ' + alvo.fim : '')
+    : M.length + ' obras · ' + M.reduce(function(s, m) { return s + m.area; }, 0).toLocaleString('pt-BR') + ' m² no total';
+  $('geradoEm').textContent = 'gerado em ' + new Date().toLocaleString('pt-BR') + ' · margem ' + prm.margem + '% · limite ' + prm.limite + '%';
+
+  // Indicadores
+  var areaT = sel.reduce(function(s, m) { return s + m.area; }, 0);
+  var orcT = sel.reduce(function(s, m) { return s + m.orc; }, 0), realT = sel.reduce(function(s, m) { return s + m.real; }, 0);
+  var comArea = sel.filter(function(m) { return m.area; });
+  var pm2 = comArea.length ? comArea.reduce(function(s, m) { return s + m.orc; }, 0) / comArea.reduce(function(s, m) { return s + m.area; }, 0) : null;
+  var rm2 = comArea.length ? comArea.reduce(function(s, m) { return s + m.real; }, 0) / comArea.reduce(function(s, m) { return s + m.area; }, 0) : null;
+  var eacs = sel.filter(function(m) { return m.eac; });
+  var eacT = eacs.reduce(function(s, m) { return s + m.eac; }, 0), orcE = eacs.reduce(function(s, m) { return s + m.orc; }, 0);
+  var fisM = media(sel.filter(function(m) { return m.fis !== null; }).map(function(m) { return m.fis; }));
+  var idcM = media(sel.filter(function(m) { return m.idc !== null; }).map(function(m) { return m.idc; }));
+  var estouradas = 0;
+  sel.forEach(function(m) { m.cats.forEach(function(c) { if (c.p && c.r > c.p * (1 + prm.limite / 100)) estouradas++; }); });
+  function kpi(l, v, s, t) { return '<div class="kpi ' + (t || '') + '"><div class="kpi-l">' + l + '</div><div class="kpi-v">' + v + '</div><div class="kpi-s">' + (s || '&nbsp;') + '</div></div>'; }
+  $('kpis').innerHTML = [
+    kpi('Área', areaT ? areaT.toLocaleString('pt-BR') + ' m²' : '—', alvo ? '' : sel.length + ' obras', 'neutro'),
+    kpi('Orçamento', fmt0(orcT), pm2 ? fmt(pm2) + '/m²' : '', 'neutro'),
+    kpi('Realizado', fmt0(realT), rm2 ? fmt(rm2) + '/m²' : '', orcT && realT > orcT ? 'ruim' : 'neutro'),
+    kpi('Avanço físico' + (alvo ? '' : ' médio'), pct(fisM, 0), orcT ? pct(realT / orcT * 100, 0) + ' do orçamento gasto' : ''),
+    kpi('IDC' + (alvo ? '' : ' médio'), idcM === null ? '—' : num2(idcM), 'físico ÷ financeiro', idcM === null ? '' : (idcM >= 1 ? 'bom' : 'ruim')),
+    kpi('Custo final projetado', fmt0(eacs.length ? eacT : null), orcE ? sinal(eacT - orcE) + pct((eacT / orcE - 1) * 100, 1) + ' vs orçado' : 'precisa do avanço físico', orcE ? (eacT > orcE ? 'ruim' : 'bom') : ''),
+    kpi('Categorias estouradas', String(estouradas), 'acima de ' + prm.limite + '% do previsto', estouradas ? 'ruim' : 'bom'),
+    kpi('Saldo devedor', fmt0(sel.reduce(function(s, m) { return s + (m.saldoDev || 0); }, 0)), 'em aberto')
+  ].join('');
+
+  // Sugestões
+  var sg = sugestoes(M, ref, alvo, prm);
+  var rot = { alta: 'Prioridade alta', media: 'Atenção', info: 'Verificar', ok: 'OK' };
+  $('sugestoes').innerHTML = sg.map(function(s) {
+    return '<div class="sug-item ' + s.nivel + '"><div class="sug-t"><span class="tag ' + s.nivel + '">' + rot[s.nivel] + '</span>' + esc(s.titulo) +
+      (s.obra ? ' <span class="tag info">' + esc(s.obra) + '</span>' : '') + '</div>' +
+      '<div class="sug-x">' + s.texto + '</div><div class="sug-a">→ ' + s.acao + '</div></div>';
+  }).join('');
+
+  // Tabela de referência
+  $('notaBase').innerHTML = 'Sugestão = mediana das obras, usando o <b>realizado/m² + ' + prm.margem + '%</b> nas categorias já fechadas (estouraram ou obra acima de ' + prm.corte + '%) e o previsto nas que ainda estão em andamento. ' +
+    'Base de ' + M.filter(function(m) { return m.area; }).length + ' obra(s) com área informada.';
+  var refG = ref.filter(function(b) { return b.sug; });
+  $('baseWrap').style.height = Math.max(200, refG.length * 30 + 50) + 'px';
+  grafico('cBase', refG.length ? {
+    type: 'bar',
+    data: { labels: refG.map(function(b) { return b.nome; }), datasets: [
+      { label: 'Previsto médio/m²', data: refG.map(function(b) { return b.prevMed && +b.prevMed.toFixed(2); }), backgroundColor: CINZA, borderRadius: 3 },
+      { label: 'Realizado médio/m²', data: refG.map(function(b) { return b.realMed && +b.realMed.toFixed(2); }), backgroundColor: 'rgba(232,104,26,0.85)', borderRadius: 3 },
+      { label: 'Sugerido/m²', data: refG.map(function(b) { return +b.sug.toFixed(2); }), backgroundColor: VERDE, borderRadius: 3 }
+    ] },
+    options: { indexAxis: 'y', plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } },
+      tooltip: { callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmt(c.raw); } } } },
+      scales: { x: eixoR, y: { ticks: { font: { size: 10 }, color: '#333', autoSkip: false }, grid: { display: false } } } }
+  } : null);
+  var acaoTag = { aumentar: '<span class="tag alta">aumentar</span>', reduzir: '<span class="tag ok">reduzir</span>', manter: '<span class="tag info">manter</span>', incluir: '<span class="tag media">incluir</span>' };
+  $('tBase').innerHTML = ref.length ? '<thead><tr><th>Categoria</th><th class="n">Obras</th><th class="n">Previsto médio/m²</th><th class="n">Realizado médio/m²</th><th class="n">Mín–máx realizado/m²</th><th class="n">Sugerido/m²</th><th class="n">Variação</th><th>Ação</th></tr></thead><tbody>' +
+    ref.map(function(b) {
+      return '<tr><td>' + esc(b.nome) + '</td><td class="n">' + b.obras.length + '</td><td class="n">' + fmt(b.prevMed) + '</td><td class="n">' + fmt(b.realMed) + '</td>' +
+        '<td class="n">' + (b.realMin === null ? '—' : fmt(b.realMin) + ' – ' + fmt(b.realMax)) + '</td><td class="n"><b>' + fmt(b.sug) + '</b></td>' +
+        '<td class="n ' + (b.delta > 0 ? 'pos' : 'neg') + '">' + (b.delta === null ? '—' : sinal(b.delta) + pct(b.delta)) + '</td><td>' + acaoTag[b.acao] + '</td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td>Total por m²</td><td></td><td class="n">' + fmt(ref.reduce(function(s, b) { return s + (b.prevMed || 0); }, 0)) + '</td><td class="n">' + fmt(ref.reduce(function(s, b) { return s + (b.realMed || 0); }, 0)) +
+    '</td><td></td><td class="n">' + fmt(ref.reduce(function(s, b) { return s + (b.sug || 0); }, 0)) + '</td><td></td><td></td></tr></tfoot>'
+    : '<tbody><tr><td class="vazio">Sem categorias com área informada.</td></tr></tbody>';
+
+  // Detalhe da obra selecionada
+  $('cardDetalhe').hidden = !alvo;
+  if (alvo) {
+    var refMap = {}; ref.forEach(function(b) { refMap[b.key] = b; });
+    var cats = alvo.cats.slice().sort(function(a, b) { return (b.r - b.p) - (a.r - a.p); });
+    $('tituloDetalhe').textContent = 'Categorias · ' + alvo.nome;
+    $('detWrap').style.height = Math.max(200, cats.length * 28 + 50) + 'px';
+    grafico('cDet', cats.length && alvo.area ? {
+      type: 'bar',
+      data: { labels: cats.map(function(c) { return c.nome; }), datasets: [
+        { label: 'Previsto/m²', data: cats.map(function(c) { return +c.pm2.toFixed(2); }), backgroundColor: CINZA, borderRadius: 3 },
+        { label: 'Realizado/m²', data: cats.map(function(c) { return +c.rm2.toFixed(2); }), backgroundColor: cats.map(function(c) { return c.r > c.p * (1 + prm.limite / 100) ? 'rgba(192,57,43,0.85)' : 'rgba(232,104,26,0.85)'; }), borderRadius: 3 },
+        { label: 'Média da carteira/m²', data: cats.map(function(c) { var b = refMap[c.key]; return b && b.realMed ? +b.realMed.toFixed(2) : null; }), backgroundColor: 'rgba(29,158,117,0.6)', borderRadius: 3 }
+      ] },
+      options: { indexAxis: 'y', plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } },
+        tooltip: { callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmt(c.raw); } } } },
+        scales: { x: eixoR, y: { ticks: { font: { size: 10 }, color: '#333', autoSkip: false }, grid: { display: false } } } }
+    } : null);
+    $('tDet').innerHTML = '<thead><tr><th>Categoria</th><th class="n">Previsto</th><th class="n">Realizado</th><th class="n">Desvio</th><th class="n">Previsto/m²</th><th class="n">Realizado/m²</th><th class="n">Média carteira/m²</th><th class="n">vs carteira</th><th>Situação</th></tr></thead><tbody>' +
+      cats.map(function(c) {
+        var dv = c.p ? (c.r - c.p) / c.p * 100 : null, b = refMap[c.key];
+        var vs = b && b.realMed && c.r && alvo.area ? (c.rm2 - b.realMed) / b.realMed * 100 : null;
+        var sit = !c.p ? '<span class="tag alta">sem previsão</span>' : dv > prm.limite ? '<span class="tag alta">estourou</span>' :
+          (dv < -prm.limite && alvo.fis >= prm.corte && c.r ? '<span class="tag ok">sobrou</span>' : (c.r ? '<span class="tag info">na curva</span>' : '<span class="tag info">sem gasto</span>'));
+        return '<tr><td>' + esc(c.nome) + '</td><td class="n">' + fmt(c.p) + '</td><td class="n">' + fmt(c.r) + '</td>' +
+          '<td class="n ' + (dv > 0 ? 'pos' : 'neg') + '">' + (dv === null ? '—' : sinal(dv) + pct(dv)) + '</td>' +
+          '<td class="n">' + fmt(c.pm2) + '</td><td class="n">' + fmt(c.rm2) + '</td><td class="n">' + fmt(b && b.realMed) + '</td>' +
+          '<td class="n ' + (vs > 0 ? 'pos' : 'neg') + '">' + (vs === null ? '—' : sinal(vs) + pct(vs, 0)) + '</td><td>' + sit + '</td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td>Total</td><td class="n">' + fmt(alvo.orc) + '</td><td class="n">' + fmt(alvo.real) + '</td><td class="n ' + (alvo.real > alvo.orc ? 'pos' : 'neg') + '">' +
+      (alvo.orc ? sinal(alvo.real - alvo.orc) + pct((alvo.real / alvo.orc - 1) * 100) : '—') + '</td><td class="n">' + fmt(alvo.pm2) + '</td><td class="n">' + fmt(alvo.rm2) + '</td><td></td><td></td><td></td></tr></tfoot>';
+  } else grafico('cDet', null);
+
+  // R$/m² por obra
+  var Ma = M.filter(function(m) { return m.area; });
+  grafico('cObras', Ma.length ? {
+    type: 'bar',
+    data: { labels: Ma.map(function(m) { return m.nome; }), datasets: [
+      { label: 'Previsto/m²', data: Ma.map(function(m) { return Math.round(m.pm2 || 0); }), backgroundColor: CINZA, borderRadius: 3 },
+      { label: 'Realizado/m²', data: Ma.map(function(m) { return Math.round(m.rm2 || 0); }), backgroundColor: Ma.map(function(m) { return alvo && m.id === alvo.id ? LARANJA : 'rgba(232,104,26,0.55)'; }), borderRadius: 3 },
+      { label: 'Projetado ao final/m²', data: Ma.map(function(m) { return m.eac ? Math.round(m.eac / m.area) : null; }), backgroundColor: 'rgba(192,57,43,0.45)', borderRadius: 3 }
+    ] },
+    options: { plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } }, tooltip: { callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmt(c.raw); } } } },
+      scales: { x: { ticks: { font: { size: 10 } }, grid: { display: false } }, y: eixoR } }
+  } : null);
+
+  // Físico × financeiro
+  var Mf = M.filter(function(m) { return m.fis !== null && m.pctFin !== null; });
+  grafico('cFisFin', Mf.length ? {
+    type: 'scatter',
+    data: { datasets: [
+      { label: 'Equilíbrio', type: 'line', data: [{ x: 0, y: 0 }, { x: 100, y: 100 }], borderColor: '#bbb', borderDash: [5, 4], pointRadius: 0 },
+      { label: 'Obras', data: Mf.map(function(m) { return { x: +m.fis.toFixed(1), y: +m.pctFin.toFixed(1), nome: m.nome }; }),
+        backgroundColor: Mf.map(function(m) { return m.idc >= 1 ? VERDE : VERM; }), pointRadius: Mf.map(function(m) { return alvo && m.id === alvo.id ? 10 : 7; }) }
+    ] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return c.raw.nome ? ' ' + c.raw.nome + ': físico ' + pct(c.raw.x) + ' · gasto ' + pct(c.raw.y) : ''; } } } },
+      scales: { x: { min: 0, max: 100, title: { display: true, text: 'Avanço físico %', font: { size: 10 } } },
+                y: { min: 0, suggestedMax: 110, title: { display: true, text: '% do orçamento gasto', font: { size: 10 } } } } }
+  } : null);
+
+  // Carteira
+  $('tCarteira').innerHTML = '<thead><tr><th>Obra</th><th class="n">Área</th><th class="n">Orçamento</th><th class="n">Realizado</th><th class="n">Prev./m²</th><th class="n">Real/m²</th><th class="n">Físico</th><th class="n">Gasto</th><th class="n">Prazo</th><th class="n">IDC</th><th class="n">IDP</th><th class="n">Projetado final</th><th class="n">Saldo devedor</th></tr></thead><tbody>' +
+    M.map(function(m) {
+      var dv = m.eac && m.orc ? (m.eac / m.orc - 1) * 100 : null;
+      return '<tr' + (alvo && m.id === alvo.id ? ' style="background:var(--orange-pale)"' : '') + '><td><b>' + esc(m.nome) + '</b></td><td class="n">' + (m.area ? m.area.toLocaleString('pt-BR') + ' m²' : '—') + '</td>' +
+        '<td class="n">' + fmt0(m.orc) + '</td><td class="n">' + fmt0(m.real) + '</td><td class="n">' + fmt0(m.pm2) + '</td><td class="n">' + fmt0(m.rm2) + '</td>' +
+        '<td class="n">' + pct(m.fis, 0) + '</td><td class="n">' + pct(m.pctFin, 0) + '</td><td class="n">' + pct(m.pctPrazo, 0) + '</td>' +
+        '<td class="n ' + (m.idc !== null && m.idc < 1 ? 'pos' : 'neg') + '">' + num2(m.idc) + '</td><td class="n ' + (m.idp !== null && m.idp < 1 ? 'pos' : 'neg') + '">' + num2(m.idp) + '</td>' +
+        '<td class="n ' + (dv > 0 ? 'pos' : 'neg') + '">' + fmt0(m.eac) + (dv === null ? '' : ' (' + sinal(dv) + pct(dv, 0) + ')') + '</td><td class="n">' + fmt0(m.saldoDev) + '</td></tr>';
+    }).join('') + '</tbody>';
+
+  // Prazo
+  var Mp = M.filter(function(m) { return m.durPrev; });
+  grafico('cPrazo', Mp.length ? {
+    type: 'bar',
+    data: { labels: Mp.map(function(m) { return m.nome; }), datasets: [
+      { label: 'Previsto (dias)', data: Mp.map(function(m) { return m.durPrev; }), backgroundColor: CINZA, borderRadius: 3 },
+      { label: 'Projetado (dias)', data: Mp.map(function(m) { return m.durProj; }), backgroundColor: Mp.map(function(m) { return m.durProj > m.durPrev ? 'rgba(192,57,43,0.8)' : 'rgba(29,158,117,0.8)'; }), borderRadius: 3 },
+      { label: 'Decorrido (dias)', data: Mp.map(function(m) { return m.decorrido; }), backgroundColor: 'rgba(232,104,26,0.5)', borderRadius: 3 }
+    ] },
+    options: { plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } } }, scales: { x: { ticks: { font: { size: 10 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { font: { size: 10 } } } } }
+  } : null);
+
+  // Fornecedores
+  var forn = {};
+  sel.forEach(function(m) { Object.keys(m.forn).forEach(function(k) { forn[k] = (forn[k] || 0) + m.forn[k]; }); });
+  var totF = Object.keys(forn).reduce(function(s, k) { return s + forn[k]; }, 0);
+  var topF = Object.keys(forn).map(function(k) { return [k, forn[k]]; }).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 10);
+  $('notaForn').textContent = topF.length ? 'Top 10 por saídas da conta corrente · os 3 maiores somam ' + pct(topF.slice(0, 3).reduce(function(s, x) { return s + x[1]; }, 0) / totF * 100, 0) + ' do total.' : 'Sem conta corrente.';
+  grafico('cForn', topF.length ? {
+    type: 'bar',
+    data: { labels: topF.map(function(x) { return x[0].length > 22 ? x[0].slice(0, 21) + '…' : x[0]; }),
+      datasets: [{ data: topF.map(function(x) { return Math.round(x[1]); }), backgroundColor: topF.map(function(_, i) { return i < 3 ? LARANJA : 'rgba(232,104,26,0.45)'; }), borderRadius: 3 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return ' ' + fmt(c.raw) + ' (' + pct(c.raw / totF * 100) + ')'; } } } },
+      scales: { x: eixoR, y: { ticks: { font: { size: 10 }, color: '#333' }, grid: { display: false } } } }
+  } : null);
+}
+
+// ── Exportações ──
+function baixarTabelaBase() {
+  if (!OBRAS.length) return;
+  var M = OBRAS.filter(function(o) { return o.ok; }).map(metricas);
+  var ref = referencia(M, param('margem', 5), param('corte', 90));
+  var n = function(v) { return v === null || !isFinite(v) ? '' : v.toFixed(2).replace('.', ','); };
+  var csv = 'Categoria;Obras;Previsto medio m2;Realizado medio m2;Sugerido m2;Variacao %;Acao\n' + ref.map(function(b) {
+    return ['"' + b.nome.replace(/"/g, '""') + '"', b.obras.length, n(b.prevMed), n(b.realMed), n(b.sug), n(b.delta), b.acao].join(';');
+  }).join('\n');
+  baixar(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), 'tabela-base-m2-' + new Date().toISOString().slice(0, 10) + '.csv');
+}
+function baixar(blob, nome) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+}
+function script(src) { return new Promise(function(ok, falha) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s); }); }
+function libsPDF() {
+  if (window.html2canvas && window.jspdf) return Promise.resolve();
+  if (!_libs) _libs = Promise.all([script('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(function(e) { _libs = null; throw e; });
+  return _libs;
+}
+function prepararGraficos(capturando) {
+  Object.keys(GRAF).forEach(function(k) { var c = GRAF[k]; c.stop(); c.options.animation = capturando ? false : { duration: 300 };
+    c.options.plugins.tooltip.enabled = !capturando; c.setActiveElements([]); c.resize(); c.update('none'); });
+}
+async function baixarPDF(btn) {
+  if (!OBRAS.length) return;
+  var alvo = $('conteudo'), rot = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Gerando PDF…';
+  try {
+    await libsPDF();
+    window.scrollTo(0, 0);
+    alvo.classList.add('pdf'); prepararGraficos(true);
+    await new Promise(function(r) { requestAnimationFrame(function() { requestAnimationFrame(r); }); });
+    var esc2 = window.innerWidth < 700 ? 1.3 : 2;
+    var canvas = await html2canvas(alvo, { scale: esc2, backgroundColor: '#ffffff', logging: false, windowWidth: 1200, scrollX: 0, scrollY: 0 });
+    // Cortes só entre cartões, sugestões e linhas (a partir da 3ª), repetindo o cabeçalho da tabela
+    var base = alvo.getBoundingClientRect().top;
+    var y = function(el, lado) { return Math.round((el.getBoundingClientRect()[lado || 'top'] - base) * esc2); };
+    var cortes = Array.prototype.map.call(alvo.querySelectorAll('.kpis, .card, .sug-item, .rodape'), function(el) { return { y: y(el), cab: null }; });
+    alvo.querySelectorAll('table').forEach(function(t) {
+      var cab = t.tHead ? [y(t.tHead), y(t.tHead, 'bottom')] : null;
+      t.querySelectorAll('tbody tr:nth-child(n+3), tfoot tr').forEach(function(tr) { cortes.push({ y: y(tr), cab: cab }); });
+    });
+    cortes = cortes.filter(function(c) { return c.y > 0; }).sort(function(a, b) { return a.y - b.y; });
+    var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    var mg = 8, L = 210 - mg * 2, A = 297 - mg * 2 - 6, altPag = Math.floor(canvas.width * A / L);
+    var ini = 0, cab = null, pags = [];
+    while (ini < canvas.height - 2) {
+      var ch = cab ? cab[1] - cab[0] : 0, lim = ini + altPag - ch, corte = lim, prox = null;
+      if (lim < canvas.height) {
+        var bons = cortes.filter(function(c) { return c.y > ini + altPag * 0.35 && c.y <= lim; });
+        if (bons.length) { corte = bons[bons.length - 1].y; prox = bons[bons.length - 1].cab; }
+      } else corte = canvas.height;
+      pags.push({ de: ini, ate: corte, cab: cab }); ini = corte; cab = prox;
+    }
+    var nome = $('titulo').textContent;
+    pags.forEach(function(p, i) {
+      var h = p.ate - p.de, hc = p.cab ? p.cab[1] - p.cab[0] : 0, pc = document.createElement('canvas');
+      pc.width = canvas.width; pc.height = h + hc;
+      var ctx = pc.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pc.width, pc.height);
+      if (hc) ctx.drawImage(canvas, 0, p.cab[0], canvas.width, hc, 0, 0, canvas.width, hc);
+      ctx.drawImage(canvas, 0, p.de, canvas.width, h, 0, hc, canvas.width, h);
+      if (i) pdf.addPage();
+      pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', mg, mg, L, pc.height * L / canvas.width);
+      pdf.setFontSize(8); pdf.setTextColor(140);
+      pdf.text('Studio FC · uso interno · ' + nome + ' · página ' + (i + 1) + ' de ' + pags.length, 105, 292, { align: 'center' });
+    });
+    pdf.save('relatorio-tecnico-' + chave(nome).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.pdf');
+  } catch (e) {
+    alert('Não foi possível gerar o PDF agora. Verifique a conexão e tente de novo.');
+  } finally {
+    alvo.classList.remove('pdf'); prepararGraficos(false);
+    btn.disabled = false; btn.textContent = rot;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() { carregar(false); });
+</script>
+</body>
+</html>

@@ -71,23 +71,20 @@ router.post('/login', loginLimit, accountLimit, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 router.post('/logout', (req, res) => { res.clearCookie(cookieName, cookieOptions); res.json({ ok: true }); });
-router.get('/dados', async (req, res) => {
-  let payload;
-  try {
-    const entry = (req.headers.cookie || '').split(';').map(s => s.trim()).find(s => s.startsWith(cookieName + '='));
-    payload = jwt.verify(entry ? entry.slice(cookieName.length + 1) : '', secret, { algorithms: ['HS256'], issuer: 'studiofc', audience: 'studiofc-client' });
-  } catch { return res.status(401).json({ erro: 'Sessão expirada. Entre novamente.' }); }
-  const client = clients().find(c => c.id === payload.sub);
-  if (!client) return res.status(401).json({ erro: 'Sessão inválida' });
+function readSession(req, name, audience) {
+  const entry = (req.headers.cookie || '').split(';').map(s => s.trim()).find(s => s.startsWith(name + '='));
+  return jwt.verify(entry ? entry.slice(name.length + 1) : '', secret, { algorithms: ['HS256'], issuer: 'studiofc', audience });
+}
+// Final do código de implantação do Apps Script: identifica qual implantação
+// o cliente lê, sem expor a URL. Serve para conferir em "Gerenciar implantações".
+function fonteDe(client) {
+  try { return new URL(client.url).pathname.split('/')[3].slice(-4); } catch { return ''; }
+}
+// Lê a planilha do cliente com cache de 5 min; devolve { entry, stale }.
+async function loadClient(client, refresh) {
   const cacheKey = crypto.createHash('sha256').update(JSON.stringify([client.id, client.url, client.key])).digest('hex');
   const cached = cache.get(cacheKey);
-  const refresh = req.query.refresh === '1';
-  // Final do código de implantação do Apps Script: identifica qual implantação
-  // este cliente lê, sem expor a URL. Serve para conferir em "Gerenciar implantações".
-  let fonte = '';
-  try { fonte = new URL(client.url).pathname.split('/')[3].slice(-4); } catch { /* URL inválida é tratada abaixo */ }
-  const send = (entry, stale) => res.json({ ...entry.data, _cache: { stale, updatedAt: entry.ts, fonte, cliente: client.id } });
-  if (!refresh && cached && Date.now() - cached.ts < 300000) return send(cached, false);
+  if (!refresh && cached && Date.now() - cached.ts < 300000) return { entry: cached, stale: false };
   try {
     if (!inFlight.has(cacheKey)) {
       const pending = (async () => {
@@ -113,11 +110,59 @@ router.get('/dados', async (req, res) => {
       inFlight.set(cacheKey, pending);
       pending.finally(() => inFlight.delete(cacheKey)).catch(() => {});
     }
-    return send(await inFlight.get(cacheKey), false);
-  } catch {
-    if (cached && Date.now() - cached.ts < 60 * 60 * 1000) return send(cached, true);
-    return res.status(502).json({ erro: 'Dados temporariamente indisponíveis. Tente novamente.' });
+    return { entry: await inFlight.get(cacheKey), stale: false };
+  } catch (err) {
+    if (cached && Date.now() - cached.ts < 60 * 60 * 1000) return { entry: cached, stale: true };
+    throw err;
   }
+}
+router.get('/dados', async (req, res) => {
+  let payload;
+  try { payload = readSession(req, cookieName, 'studiofc-client'); }
+  catch { return res.status(401).json({ erro: 'Sessão expirada. Entre novamente.' }); }
+  const client = clients().find(c => c.id === payload.sub);
+  if (!client) return res.status(401).json({ erro: 'Sessão inválida' });
+  try {
+    const { entry, stale } = await loadClient(client, req.query.refresh === '1');
+    res.json({ ...entry.data, _cache: { stale, updatedAt: entry.ts, fonte: fonteDe(client), cliente: client.id } });
+  } catch {
+    res.status(502).json({ erro: 'Dados temporariamente indisponíveis. Tente novamente.' });
+  }
+});
+
+// ── ADMINISTRADOR (/adm) ── acesso só do arquiteto, a todas as obras.
+// Variáveis: ADMIN_USER e ADMIN_PASS_HASH (ou ADMIN_PASS, provisório).
+const admCookie = production ? '__Host-fc_adm' : 'fc_adm';
+const admLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false,
+  message: { erro: 'Muitas tentativas. Aguarde 15 minutos.' } });
+function admin() {
+  const user = process.env.ADMIN_USER;
+  return user ? { user: user.toLowerCase(), pass: process.env.ADMIN_PASS, hash: process.env.ADMIN_PASS_HASH } : null;
+}
+router.post('/adm/login', admLimit, async (req, res, next) => {
+  try {
+    const { user, pass } = req.body || {};
+    if (typeof user !== 'string' || typeof pass !== 'string' || !user.trim() || !pass || user.length > 254 || pass.length > 256) return res.status(400).json({ erro: 'Dados inválidos' });
+    const adm = admin();
+    if (!adm || !secret || secret.length < 32) return res.status(503).json({ erro: 'Acesso de administrador não configurado' });
+    const okUser = equal(user.trim().toLowerCase(), adm.user);
+    const okPass = await passwordMatches(adm, pass);
+    if (!okUser || !okPass) return res.status(401).json({ erro: 'Credenciais inválidas' });
+    const token = jwt.sign({}, secret, { subject: 'admin', issuer: 'studiofc', audience: 'studiofc-admin', expiresIn: '2h', algorithm: 'HS256' });
+    res.cookie(admCookie, token, { ...cookieOptions, maxAge: 2 * 60 * 60 * 1000 });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+router.post('/adm/logout', (req, res) => { res.clearCookie(admCookie, cookieOptions); res.json({ ok: true }); });
+router.get('/adm/obras', async (req, res) => {
+  try { readSession(req, admCookie, 'studiofc-admin'); }
+  catch { return res.status(401).json({ erro: 'Sessão expirada. Entre novamente.' }); }
+  const refresh = req.query.refresh === '1';
+  const lista = clients();
+  const resultados = await Promise.allSettled(lista.map(c => loadClient(c, refresh)));
+  res.json({ obras: resultados.map((r, i) => r.status === 'fulfilled'
+    ? { id: lista[i].id, ok: true, stale: r.value.stale, updatedAt: r.value.entry.ts, data: r.value.entry.data }
+    : { id: lista[i].id, ok: false, erro: 'Planilha indisponível' }) });
 });
 router.get('/health', (_, res) => res.json({ ok: true }));
 app.use('/api', router);
